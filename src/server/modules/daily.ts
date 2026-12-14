@@ -3,6 +3,7 @@ import { processReviewReminders } from './repository.ts';
 import { generateRoutineTasks } from './routines.ts';
 import { processTaskReminders } from './tasks.ts';
 import { processFinanceReminders } from './finance.ts';
+import { processPrepaidAlerts } from './prepaid.ts';
 import { processQualityReminders } from './security.ts';
 import { processTrainingReminders } from './training.ts';
 import { generateScheduledEvaluations, processEvaluationReminders } from './evaluations.ts';
@@ -26,6 +27,7 @@ export async function runDailyRoutine() {
     tarefasDeRotina: await generateRoutineTasks(today, addDays(today, 1)),
     avisosDePrazo: await processTaskReminders(),
     avisosDeVencimento: await processFinanceReminders(),
+    avisosDeDepositoPrevio: await processPrepaidAlerts(),
     avisosDeQualidade: await processQualityReminders(),
     avisosDeTreinamento: await processTrainingReminders(),
     avaliacoesGeradas: await generateScheduledEvaluations(),

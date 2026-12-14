@@ -452,6 +452,16 @@ O plano de contas tem as **265 rubricas** da aba *Configuracao* do modelo de des
 6. Depois de importar, registre a situação: **Importada no Asgard** ou **Com erros** (descreva os erros).
 7. **Tabela gerencial (CSV):** todas as despesas pagas do mês com Categoria Pai, rubrica, dedutibilidade, livros, Categoria CNJ, natureza e situação — para conferência (não vai ao Asgard).
 
+### 6.8 Depósito prévio (menu Depósito prévio)
+Livro de Controle de Depósito Prévio (CNFE-SC, arts. 244, 256-A e 256-B). **Depósito é valor do usuário**: só vira receita na **conversão em emolumentos**. Acesso padrão: Oficial e Substituta (permissões *Depósito prévio: registrar / movimentar / livro*, ajustáveis na Matriz).
+1. **Novo depósito:** especialidade, **protocolo**, interessado (CPF/CNPJ opcional), data, valor, forma e conta de recebimento. Peça já os **dados bancários para restituição** (art. 256-B, § 2º). CPF/CNPJ e dados bancários ficam **cifrados**. O sistema dá o número **DP-AAAA-NNNNNN**.
+2. **Movimentações** (no depósito): **Conversão em emolumentos** (referência: selo/ato), **Repasse (art. 244)** com a rubrica de repasse do plano de contas (juiz de paz, edital, Correios, centrais, outras serventias, encargos do art. 244, VI…), **Diligência**, **Publicação**, **Postagem**, **Restituição** (com comprovante) e **Consignação** (credor não localizado). O **saldo** é calculado sozinho.
+   - **Não passa do saldo.** Só a Oficial autoriza valor acima do saldo, com justificativa registrada.
+   - **Nada se apaga:** lançou errado, **Estornar** com o motivo.
+3. **Encerrar protocolo:** abre o prazo de **60 dias** para restituir o saldo (ajustável em Parâmetros: `deposito_previo.prazo_restituicao_dias`). O sistema avisa no sino quem movimenta depósitos **10 dias antes** e quando o prazo **vence**.
+4. **Livro do mês:** saldo anterior, depósitos recebidos, conversões, repasses e destinações, restituições, estornos e **saldo do protocolo** após cada lançamento, com totais do mês e saldo final — consolidado ou por especialidade. **Exportar CSV.** O PDF formal (termos de abertura e encerramento, paginação, assinatura) virá com a Central de Livros Digitais.
+5. **Saldos e restituições:** depósitos com saldo, **restituições pendentes e vencidas** (com aviso de dados bancários faltantes), **envelhecimento dos saldos** (até 30, 31–60, 61–90, mais de 90 dias) e saldos por especialidade. Os protocolos vigentes (transmissão de acervo, art. 256-B, § 4º) estão na aba Depósitos, situação "Em andamento".
+
 ---
 
 ## 6A. Controle de caixa (atendimento e administrativo)

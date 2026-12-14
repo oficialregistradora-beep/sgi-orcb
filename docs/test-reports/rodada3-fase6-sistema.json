@@ -1,5 +1,5 @@
 {
-  "executadoEm": "2026-12-14T19:07:31.775Z",
+  "executadoEm": "2026-12-14T19:28:05.960Z",
   "metricas": {
     "antes": {
       "notificacoes": 46,
@@ -15,6 +15,7 @@
       "tarefasDeRotina": 0,
       "avisosDePrazo": 12,
       "avisosDeVencimento": 1,
+      "avisosDeDepositoPrevio": 0,
       "avisosDeQualidade": 3,
       "avisosDeTreinamento": 8,
       "avaliacoesGeradas": 7,
@@ -51,6 +52,7 @@
       "tarefasDeRotina": 0,
       "avisosDePrazo": 0,
       "avisosDeVencimento": 0,
+      "avisosDeDepositoPrevio": 0,
       "avisosDeQualidade": 0,
       "avisosDeTreinamento": 0,
       "avaliacoesGeradas": 0,

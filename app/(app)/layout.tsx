@@ -53,6 +53,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         ] : []),
         ...(financeMenu ? [{ href: '/financeiro', label: 'Financeiro', icon: <I.IconWallet /> }] : []),
         ...(cashMenu ? [{ href: '/caixa', label: 'Controle de caixa', icon: <I.IconWallet /> }] : []),
+        ...(p.isOwner || ['deposito_previo.lancar', 'deposito_previo.movimentar', 'deposito_previo.ver'].some((x) => can(p, x))
+          ? [{ href: '/deposito-previo', label: 'Depósito prévio', icon: <I.IconWallet /> }] : []),
         ...(['qualidade.ver', 'qualidade.gerenciar', 'qualidade.auditar', 'incidentes.gerenciar', 'ativos.gerenciar'].some((x) => can(p, x))
           ? [{ href: '/qualidade', label: 'Qualidade e segurança', icon: <I.IconCheck /> }]
           : can(p, 'incidentes.registrar') ? [{ href: '/qualidade/incidentes', label: 'Comunicar incidente', icon: <I.IconAlert /> }] : []),
