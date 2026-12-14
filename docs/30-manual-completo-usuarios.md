@@ -524,8 +524,15 @@ Para liberar algo a **uma pessoa só**, crie um perfil novo na Matriz (ex.: "Cai
    - **Extrato da máquina de cartão:** CSV ou XLSX com data, valor bruto e NSU;
    - **Livro de depósito prévio:** CSV ou XLSX com protocolo, data e valor.
    Arquivos .xls antigos: abra e salve como .xlsx ou .csv.
-2. O sistema concilia sozinho: banco ↔ PIX e depósitos (mesmo valor, até 3 dias); cartão ↔ cartões (mesmo valor, ±1 dia; NSU igual tem prioridade); depósito prévio ↔ entradas com o **mesmo protocolo e valor**.
-3. No extrato, cada linha mostra o lançamento correspondente; o que sobrar aparece **"Não localizado"** (para conciliar à mão ou apontar divergência) e, embaixo, os **lançamentos do mês sem correspondência**. Na Frente de caixa, a linha conciliada ganha a etiqueta **conciliado: banco / cartão / dep. prévio**.
+2. O sistema concilia sozinho (mesmo valor e data próxima):
+   - **créditos do banco** ↔ PIX e depósitos do caixa (até 3 dias antes) e **depósitos prévios** recebidos por PIX/depósito/transferência/boleto;
+   - **débitos do banco** ↔ **despesas pagas** (±3 dias; só para quem vê todo o financeiro) e **restituições de depósito prévio**;
+   - **cartão** ↔ vendas em cartão do caixa (±1 dia; NSU igual tem prioridade); **livro de depósito prévio** ↔ entradas com o mesmo protocolo e valor.
+3. **Situação de cada linha:** Conciliada, **Parcialmente conciliada**, **Divergente** (soma diferente, com justificativa), **Possível duplicidade** (mesma data, valor e documento em outra linha), Não conciliada, **Pendente de identificação** ou **Justificada** (sem lançamento, ex.: tarifa ou rendimento — sempre com observação). O topo do extrato mostra a contagem por situação.
+4. **Conciliar à mão** (botão **Conciliar** na linha): a lista mostra os lançamentos próximos daquela data; marque **um ou vários** (ex.: um depósito do dia que soma vários PIX). Se a soma não bater, escreva a justificativa — a linha fica "divergente".
+5. **Várias linhas com um lançamento** (ex.: valor recebido em partes): no quadro próprio, marque as linhas e escolha o lançamento.
+6. **Desfazer** desfaz o grupo inteiro conciliado junto. Embaixo, os **lançamentos do mês sem correspondência** (caixa; no banco, também depósitos prévios e despesas pagas). Na Frente de caixa, a linha conciliada ganha a etiqueta **conciliado: banco / cartão / dep. prévio**.
+7. **Cartões: taxas e diferenças de liquidação** (na lista de extratos do mês): por dia, vendas em cartão do caixa × valor bruto do extrato da maquininha, **líquido**, **taxa** (bruto − líquido, quando o extrato traz a coluna "Valor líquido") e **diferença**.
 
 ### 6A.6 Caixas (Oficial)
 Aba **Caixas** → **Novo caixa**: código, nome, setor (atendimento ou administrativo), fundo de troco padrão e operadora(s). **Individual** = uma operadora; **Compartilhado** (Apoio) = vários usuários. A Bárbara confere, faz a sangria e fecha por padrão; ajuste as abas de cada pessoa na Matriz de permissões (ver o quadro no início desta seção).

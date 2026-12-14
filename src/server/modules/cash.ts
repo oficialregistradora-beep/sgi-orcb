@@ -139,7 +139,8 @@ async function loadEntries(db: Db, sessionIds: string[]): Promise<EntryRow[]> {
             e.reverses_entry_id, (SELECT x.id FROM cash_entries x WHERE x.reverses_entry_id = e.id) AS reversed_by_id,
             e.operator_id, u.display_name AS operator_name, e.created_at, d.note AS divergence, du.display_name AS divergence_by,
             o.kind AS orig_kind, o.method AS orig_method, o.amount::text AS orig_amount,
-            coalesce((SELECT array_agg(DISTINCT st.source) FROM cash_statement_lines l JOIN cash_statements st ON st.id = l.statement_id WHERE l.matched_entry_id = e.id), '{}') AS reconciled
+            coalesce((SELECT array_agg(DISTINCT st.source) FROM cash_recon_links k JOIN cash_statement_lines l ON l.id = k.line_id JOIN cash_statements st ON st.id = l.statement_id
+                      WHERE k.target_type = 'CAIXA' AND k.target_id = e.id), '{}') AS reconciled
        FROM cash_entries e JOIN users u ON u.id = e.operator_id
        LEFT JOIN cash_entry_divergences d ON d.entry_id = e.id LEFT JOIN users du ON du.id = d.marked_by
        LEFT JOIN cash_entries o ON o.id = e.reverses_entry_id

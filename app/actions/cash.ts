@@ -6,7 +6,7 @@ import { parseBRL, formatCents } from '@/domain/money.ts';
 import {
   addEntry, approveMonth, closeSession, confirmSession, markDivergence, openSession, reopenSession, reverseEntry, saveRegister,
 } from '@/server/modules/cash.ts';
-import { deleteStatement, importStatement, matchLine, rematchStatement, type Source } from '@/server/modules/cashReconcile.ts';
+import { deleteStatement, importStatement, matchLine, rematchStatement, type Source, linkLines, setLineReview, unlinkLine, type TargetType } from '@/server/modules/cashReconcile.ts';
 import type { CashMethod } from '@/domain/cash.ts';
 
 const PATH = '/caixa';
@@ -96,6 +96,19 @@ export async function cashReconcileAction(_p: ActionState, fd: FormData): Promis
       case 'conciliar':
         await matchLine(ctx, str(fd, 'lineId'), optStr(fd, 'entryId') ?? null);
         return optStr(fd, 'entryId') ? 'Linha conciliada.' : 'Conciliação desfeita.';
+      case 'vincular': {
+        const targets = fd.getAll('targets').map(String).filter(Boolean).map((v) => { const [type, id] = v.split(':'); return { type: type as TargetType, id: id! }; });
+        const r = await linkLines(ctx, { lineIds: fd.getAll('lineIds').map(String).filter(Boolean), targets, note: optStr(fd, 'note') });
+        return r.status === 'CONCILIADA' ? 'Conciliado.' : 'Conciliado com divergência justificada.';
+      }
+      case 'desfazer':
+        await unlinkLine(ctx, str(fd, 'lineId'));
+        return 'Conciliação desfeita.';
+      case 'observacao': {
+        const st = optStr(fd, 'status');
+        await setLineReview(ctx, str(fd, 'lineId'), st === 'A_IDENTIFICAR' || st === 'JUSTIFICADA' ? st : null, optStr(fd, 'note'));
+        return st ? 'Observação registrada.' : 'Observação retirada.';
+      }
       case 'reprocessar':
         return `${await rematchStatement(ctx, str(fd, 'statementId'))} nova(s) conciliação(ões).`;
       case 'excluir':

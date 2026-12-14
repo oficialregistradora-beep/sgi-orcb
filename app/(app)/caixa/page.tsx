@@ -5,7 +5,7 @@ import type { Ctx } from '@/server/context.ts';
 import {
   canCashTab, canCloseCash, canConfer, canManageCash, cashFlowReport, dreReport, findSession, getSession, listRegisters, monthView, myOpenPreviousDays, pendingClose, pendingConference, yearView,
 } from '@/server/modules/cash.ts';
-import { getStatement, listStatements, SOURCE_LABEL, type Source } from '@/server/modules/cashReconcile.ts';
+import { cardReport, getStatement, LINE_STATUS_LABEL, lineCandidates, listStatements, SOURCE_LABEL, TARGET_LABEL, type LineStatus, type Source } from '@/server/modules/cashReconcile.ts';
 import { listSectors } from '@/server/modules/admin.ts';
 import { directory } from '@/server/modules/directory.ts';
 import { CASH_KIND_LABEL, CASH_METHOD_LABEL, type CashMethod } from '@/domain/cash.ts';
@@ -24,7 +24,7 @@ export const metadata = { title: 'Controle de caixa' };
 const money = (v: string | number | null | undefined) => formatCents(typeof v === 'number' ? v : toCents(v ?? 0));
 const METHODS = Object.keys(CASH_METHOD_LABEL) as CashMethod[];
 
-type SP = { aba?: string; caixa?: string; mes?: string; ano?: string; dia?: string; extrato?: string; relatorio?: string; de?: string; ate?: string };
+type SP = { aba?: string; caixa?: string; mes?: string; ano?: string; dia?: string; extrato?: string; relatorio?: string; de?: string; ate?: string; linha?: string };
 
 /** Um dia de caixa: lançamentos, troco, fechamento e, para a Bárbara, divergências e confirmação num clique. */
 async function DayDetail({ ctx, sessionId }: { ctx: Ctx; sessionId: string }) {
@@ -368,30 +368,76 @@ async function CaixaPage({ searchParams }: { searchParams: Promise<SP> }) {
       {tab === 'conciliacao' ? await (async () => {
         if (sp.extrato) {
           const v = await getStatement(ctx, sp.extrato);
+          const pick = sp.linha && v.lines.some((l) => l.id === sp.linha && !l.links.length && !l.review_status) ? await lineCandidates(ctx, sp.linha) : null;
+          const TONE: Record<LineStatus, string> = { CONCILIADA: 'tag tag-ok', PARCIAL: 'tag tag-warn', DIVERGENTE: 'tag tag-danger', DUPLICADA: 'tag tag-danger',
+            NAO_CONCILIADA: 'tag tag-warn', A_IDENTIFICAR: 'tag tag-warn', JUSTIFICADA: 'tag' };
+          const open = v.lines.filter((l) => !l.links.length && !l.review_status);
+          const base = `/caixa?aba=conciliacao&extrato=${v.statement.id}`;
           return (
             <div className="stack">
               <div className="row"><Link className="btn btn-ghost btn-sm" href={`/caixa?aba=conciliacao&mes=${v.statement.month}`}>← Voltar</Link><strong>{SOURCE_LABEL[v.statement.source]} — {v.statement.filename}</strong></div>
-              <div className="card"><div className="card-head"><h2>Linhas do arquivo</h2><p>{v.lines.filter((l) => l.matched_entry_id).length} de {v.lines.filter((l) => Number(l.amount) > 0).length} entradas conciliadas</p></div>
+              <div className="row">{(Object.keys(LINE_STATUS_LABEL) as LineStatus[]).filter((k) => v.counts[k]).map((k) => <span key={k} className={TONE[k]}>{LINE_STATUS_LABEL[k]}: {v.counts[k]}</span>)}</div>
+              {pick ? (
+                <div className="card" id="conciliar"><div className="card-head"><div><h2>Conciliar a linha de {fmtDate(pick.line.line_date)} — {money(pick.line.amount)}</h2>
+                  <p>Marque um ou vários lançamentos (ex.: depósito do dia com vários PIX). Se a soma não bater, escreva a justificativa: a linha fica "divergente".</p></div></div>
+                  <div className="card-body">
+                    {pick.candidates.length ? (
+                      <ActionForm action={cashReconcileAction} submitLabel="Conciliar">
+                        <input type="hidden" name="op" value="vincular" /><input type="hidden" name="lineIds" value={pick.line.id} />
+                        <div className="stack" style={{ gap: 4 }}>{pick.candidates.map((t) => (
+                          <label key={`${t.type}:${t.id}`} className="check"><input type="checkbox" name="targets" value={`${t.type}:${t.id}`} /> {fmtDate(t.date)} · <strong>{formatCents(t.cents)}</strong> · {TARGET_LABEL[t.type]} — {t.label}</label>
+                        ))}</div>
+                        <input name="note" className="input" placeholder="Justificativa (se a soma não bater)" aria-label="Justificativa" style={{ marginTop: 8 }} maxLength={500} />
+                      </ActionForm>
+                    ) : <p className="small muted">Nenhum lançamento disponível perto desta data. Marque a linha como "a identificar" ou justifique.</p>}
+                  </div></div>
+              ) : null}
+              <div className="card"><div className="card-head"><h2>Linhas do arquivo</h2><p>Créditos com entradas do caixa e depósitos prévios; débitos com despesas pagas e restituições.</p></div>
                 <div className="card-body flush table-wrap" tabIndex={0}>
-                  <table className="table"><thead><tr><th>Data</th><th className="num">Valor</th><th>Histórico / NSU / protocolo</th><th>Lançamento do caixa</th><th></th></tr></thead>
+                  <table className="table"><thead><tr><th>Data</th><th className="num">Valor</th><th>Histórico / documento</th><th>Situação e lançamentos</th><th></th></tr></thead>
                     <tbody>{v.lines.map((l) => (
-                      <tr key={l.id} className={Number(l.amount) <= 0 ? 'row-muted' : !l.matched_entry_id ? 'row-warn' : undefined}>
-                        <td className="nowrap">{fmtDate(l.line_date)}</td><td className="num">{money(l.amount)}</td>
+                      <tr key={l.id} className={l.status === 'CONCILIADA' || l.status === 'JUSTIFICADA' ? undefined : 'row-warn'}>
+                        <td className="nowrap">{fmtDate(l.line_date)}</td>
+                        <td className="num">{money(l.amount)}{l.net_amount ? <div className="small muted">líquido {money(l.net_amount)}</div> : null}</td>
                         <td className="small">{[l.description, l.document, l.protocol ? `prot. ${l.protocol}` : null].filter(Boolean).join(' · ')}</td>
-                        <td className="small">{l.matched_entry_id ? `${l.entry_register} ${fmtDate(l.entry_date!)} · ${CASH_METHOD_LABEL[l.entry_method as CashMethod]}${l.entry_protocol ? ` · prot. ${l.entry_protocol}` : ''}${l.manual ? ' (manual)' : ''}` : Number(l.amount) > 0 ? 'Não localizado' : 'Débito (não se concilia)'}</td>
-                        <td style={{ minWidth: 220 }}>{Number(l.amount) > 0 ? (
-                          <ActionForm action={cashReconcileAction} submitLabel={l.matched_entry_id ? 'Desfazer' : 'Conciliar'} submitClass="btn btn-sm" inline>
-                            <input type="hidden" name="op" value="conciliar" /><input type="hidden" name="lineId" value={l.id} />
-                            {!l.matched_entry_id ? <select name="entryId" className="input" aria-label="Lançamento" required><option value="">Escolha…</option>
-                              {v.unmatched.map((u) => <option key={u.id} value={u.id}>{fmtDate(u.work_date)} {u.register_code} {money(u.amount)} {CASH_METHOD_LABEL[u.method as CashMethod]}{u.protocol ? ` prot. ${u.protocol}` : ''}</option>)}</select> : null}
-                          </ActionForm>) : null}</td>
+                        <td className="small"><span className={TONE[l.status]}>{LINE_STATUS_LABEL[l.status]}</span>
+                          {l.links.map((k) => <div key={k.id}>{TARGET_LABEL[k.type]} · {money(k.amount)}{k.auto ? ' (automática)' : ''}</div>)}
+                          {l.links[0]?.note ? <div className="muted">Justificativa: {l.links[0].note}</div> : null}
+                          {l.review_note ? <div className="muted">{l.review_note}</div> : null}</td>
+                        <td style={{ minWidth: 230 }}>
+                          {l.links.length ? (
+                            <ActionForm action={cashReconcileAction} submitLabel="Desfazer" submitClass="btn btn-sm" inline><input type="hidden" name="op" value="desfazer" /><input type="hidden" name="lineId" value={l.id} /></ActionForm>
+                          ) : l.review_status ? (
+                            <ActionForm action={cashReconcileAction} submitLabel="Retirar observação" submitClass="btn btn-sm" inline><input type="hidden" name="op" value="observacao" /><input type="hidden" name="lineId" value={l.id} /></ActionForm>
+                          ) : (<>
+                            <Link className="btn btn-sm" href={`${base}&linha=${l.id}#conciliar`}>Conciliar</Link>
+                            <details className="disclosure small"><summary><a>A identificar / justificar</a></summary>
+                              <ActionForm action={cashReconcileAction} submitLabel="Salvar" submitClass="btn btn-sm" inline>
+                                <input type="hidden" name="op" value="observacao" /><input type="hidden" name="lineId" value={l.id} />
+                                <select name="status" className="input" aria-label="Situação"><option value="A_IDENTIFICAR">Pendente de identificação</option><option value="JUSTIFICADA">Justificada (sem lançamento)</option></select>
+                                <input name="note" className="input" required minLength={3} placeholder="Observação (ex.: tarifa, rendimento)" aria-label="Observação" />
+                              </ActionForm></details>
+                          </>)}
+                        </td>
                       </tr>
                     ))}</tbody></table>
                 </div></div>
-              <div className="card"><div className="card-head"><h2>Lançamentos do mês sem correspondência neste tipo de extrato</h2><p>Pendências para a conferência da Bárbara.</p></div>
+              {open.length > 1 && v.unmatched.length ? (
+                <div className="card"><div className="card-head"><h2>Várias linhas com um lançamento</h2><p>Ex.: valor recebido em partes. Marque as linhas e escolha o lançamento.</p></div>
+                  <div className="card-body">
+                    <ActionForm action={cashReconcileAction} submitLabel="Conciliar">
+                      <input type="hidden" name="op" value="vincular" />
+                      <div className="stack" style={{ gap: 4 }}>{open.map((l) => <label key={l.id} className="check"><input type="checkbox" name="lineIds" value={l.id} /> {fmtDate(l.line_date)} · {money(l.amount)} · {l.description ?? ''}</label>)}</div>
+                      <select name="targets" className="input" aria-label="Lançamento" required style={{ marginTop: 8 }} defaultValue=""><option value="" disabled>Escolha o lançamento…</option>
+                        {v.unmatched.map((t) => <option key={`${t.type}:${t.id}`} value={`${t.type}:${t.id}`}>{fmtDate(t.date)} · {formatCents(t.cents)} · {TARGET_LABEL[t.type]} — {t.label}</option>)}</select>
+                      <input name="note" className="input" placeholder="Justificativa (se a soma não bater)" aria-label="Justificativa" style={{ marginTop: 8 }} maxLength={500} />
+                    </ActionForm>
+                  </div></div>
+              ) : null}
+              <div className="card"><div className="card-head"><h2>Lançamentos do mês sem correspondência neste tipo de extrato</h2><p>Pendências para a conferência.</p></div>
                 <div className="card-body flush table-wrap" tabIndex={0}>
-                  {v.unmatched.length ? <table className="table"><thead><tr><th>Dia</th><th>Caixa</th><th>Forma</th><th className="num">Valor</th><th>Protocolo</th><th>Usuário</th></tr></thead>
-                    <tbody>{v.unmatched.map((u) => <tr key={u.id}><td>{fmtDate(u.work_date)}</td><td>{u.register_code}</td><td>{CASH_METHOD_LABEL[u.method as CashMethod]}</td><td className="num">{money(u.amount)}</td><td>{u.protocol ?? '—'}</td><td>{u.operator_name}</td></tr>)}</tbody></table>
+                  {v.unmatched.length ? <table className="table"><thead><tr><th>Data</th><th>Tipo</th><th>Lançamento</th><th className="num">Valor</th></tr></thead>
+                    <tbody>{v.unmatched.map((u) => <tr key={`${u.type}:${u.id}`}><td>{fmtDate(u.date)}</td><td>{TARGET_LABEL[u.type]}</td><td className="small">{u.label}</td><td className="num">{formatCents(u.cents)}</td></tr>)}</tbody></table>
                     : <Empty>Tudo conciliado.</Empty>}
                 </div></div>
               <div className="row">
@@ -422,6 +468,22 @@ async function CaixaPage({ searchParams }: { searchParams: Promise<SP> }) {
                   <td className="small">{s.imported_by_name} · {fmtDateTime(s.imported_at)}</td><td className={`num ${s.matched < s.credits ? 'neg' : ''}`}>{s.matched} de {s.credits}</td></tr>)}</tbody></table>
                 : <Empty>Nenhum extrato importado neste mês.</Empty>}
             </div></div>
+            {await (async () => {
+              const cr = await cardReport(ctx, month);
+              if (!cr.rows.length) return null;
+              return (
+                <div className="card"><div className="card-head"><div><h2>Cartões: taxas e diferenças de liquidação</h2>
+                  <p>Vendas em cartão no caixa × valor bruto do extrato da maquininha; taxa = bruto − líquido (quando o extrato traz o líquido).</p></div></div>
+                  <div className="card-body flush table-wrap" tabIndex={0}><table className="table">
+                    <thead><tr><th>Dia</th><th className="num">Caixa (cartão)</th><th className="num">Extrato (bruto)</th><th className="num">Líquido</th><th className="num">Taxa</th><th className="num">Diferença</th></tr></thead>
+                    <tbody>{cr.rows.map((r) => <tr key={r.date}><td>{fmtDate(r.date)}</td><td className="num">{formatCents(r.caixa)}</td><td className="num">{formatCents(r.gross)}</td>
+                      <td className="num">{r.net === null ? '—' : formatCents(r.net)}</td><td className="num">{r.fee === null ? '—' : formatCents(r.fee)}</td>
+                      <td className={`num ${r.difference ? 'neg' : ''}`}>{formatCents(r.difference)}</td></tr>)}
+                      <tr><td><strong>Total</strong></td><td className="num"><strong>{formatCents(cr.totals.caixa)}</strong></td><td className="num"><strong>{formatCents(cr.totals.gross)}</strong></td><td />
+                        <td className="num"><strong>{formatCents(cr.totals.fee)}</strong>{cr.totals.gross ? <div className="small muted">{cr.totals.feePct.toLocaleString('pt-BR')}%</div> : null}</td>
+                        <td className={`num ${cr.totals.difference ? 'neg' : ''}`}><strong>{formatCents(cr.totals.difference)}</strong></td></tr></tbody></table></div></div>
+              );
+            })()}
           </div>
         );
       })() : null}

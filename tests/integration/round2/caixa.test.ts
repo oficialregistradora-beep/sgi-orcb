@@ -197,7 +197,7 @@ describe('Conciliação', () => {
       { date: today, cents: -5000, description: 'TARIFA', document: null, protocol: null },
     ]);
     const csv = `Extrato maquininha\nData da venda;Bandeira;Valor bruto;Valor líquido;NSU\n${today.split('-').reverse().join('/')};Visa;120,00;117,60;778899\n`;
-    expect(parseCsv(csv, 'CARTAO')).toEqual([{ date: today, cents: 12000, description: null, document: '778899', protocol: null }]);
+    expect(parseCsv(csv, 'CARTAO')).toEqual([{ date: today, cents: 12000, net: 11760, description: null, document: '778899', protocol: null }]);
     expect(() => parseCsv('Data;Valor\n01/11/2026;10,00', 'DEPOSITO_PREVIO')).toThrow(/Protocolo/);
   });
 
@@ -219,7 +219,7 @@ describe('Conciliação', () => {
     expect(orphan.matched_entry_id).toBeNull();
     const pix = st.lines.find((l) => l.amount === '300.00')!;
     await matchLine(cBarbara, pix.id, null);
-    expect((await getStatement(cBarbara, bank.id)).unmatched.some((u) => u.amount === '300.00')).toBe(true);
+    expect((await getStatement(cBarbara, bank.id)).unmatched.some((u) => u.cents === 30000)).toBe(true);
     await matchLine(cBarbara, pix.id, pix.matched_entry_id);
     const v = await getSession(cBarbara, day);
     expect(v.entries.find((e) => e.method === 'PIX')!.reconciled).toEqual(['BANCO']);
