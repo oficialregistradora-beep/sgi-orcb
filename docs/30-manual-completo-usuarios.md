@@ -433,15 +433,24 @@ Em **Centros e categorias** e em **Fornecedores**:
   - fluxo de caixa gerencial, projeção de saídas e custo de pessoal;
   - **Exportar CSV**.
 
-### 6.6 Planilha para o Asgard
-**Relatórios → Gerar relatório XLS Asgard**:
-1. **Modelo do Asgard:** envie **uma vez** o modelo exportado do Asgard. A lista de tipos é lida da aba de configuração. Reenvie se os tipos mudarem.
-2. **Correspondência padrão:** defina o tipo do Asgard por **categoria** e por **fornecedor**. O do fornecedor prevalece.
-3. Escolha o **mês de referência**. O padrão é o mês anterior. Entram **todas as despesas pagas no mês**, uma linha por pagamento, com a data do pagamento.
-4. Ajuste, se preciso, o **tipo** de uma despesa, o **nº do documento fiscal** e o **nº da autorização prévia**. Linhas sem tipo ficam destacadas.
-5. Com todas as linhas com tipo, clique em **Gerar relatório XLS Asgard** e importe o arquivo no Asgard.
-   - A descrição sai como "descrição - fornecedor".
-   - A geração fica registrada na auditoria.
+### 6.6 Plano de contas (Financeiro → Plano de contas)
+O plano de contas tem as **265 rubricas** da aba *Configuracao* do modelo de despesas do Asgard, com o **mesmo nome**, organizadas em **21 Categorias Pai** (01 Pessoal e encargos … 20 Movimentações financeiras e 21 Fundos obrigatórios — FIC). Não existe categoria de bens permanentes: esses bens são da empresa da titular.
+- Cada rubrica tem, de forma **independente**: *Dedutível do IR?*, *Apresentar no Livro de Receita e Despesa?*, *Apresentar no Livro Caixa — Carnê-Leão?*, *Apresentar no Livro Diário Resumido?*, **Categoria CNJ** (Despesas Legais, Despesas de Funcionamento, Outras Despesas ou "não se aplica") e **natureza financeira** (despesa dedutível, não dedutível, repasse, retenção, restituição, transferência…).
+- **Validação pendente:** as classificações "condicionadas" da tabela aprovada foram gravadas como **Sim** (decisão da administração) e ficam marcadas até a conferência jurídica e do contador. Use o filtro **Só com pendências**, abra a rubrica, confira, marque **Validação concluída** e escreva a justificativa.
+- **Segregação garantida pelo sistema:** repasses, retenções, devoluções e movimentações financeiras **nunca** são dedutíveis nem entram no Livro Caixa (o banco recusa).
+- **Alterar uma rubrica** (somente a Oficial) exige **justificativa**; a versão anterior fica no **histórico** e na Auditoria. O pagamento guarda a classificação do dia em que foi pago: mudar a rubrica depois **não altera** o que já foi pago.
+- **Exportar plano de contas (CSV):** todas as rubricas com os campos e a Categoria CNJ por extenso (abre no Excel).
+- Na **solicitação de despesa**, a rubrica é escolhida numa lista **agrupada por Categoria Pai**, sem nada pré-selecionado; as categorias antigas ficam ao fim, como "legado".
+
+### 6.7 Planilha de despesas para o Asgard
+**Relatórios → Planilha de despesas — Asgard**:
+1. **Modelo do Asgard:** envie o modelo exportado do Asgard (o que tem as 265 rubricas). Reenvie se os tipos mudarem.
+2. Escolha o **mês** (pagamentos). A **prévia** mostra: total de pagamentos, **elegíveis** (rubricas do Livro de Receita e Despesa), **fora do livro** (repasses, retenções, devoluções, movimentações — com o motivo), sem tipo do Asgard, sem nº de documento fiscal, **possíveis duplicidades**, rubricas com validação pendente e categorias antigas.
+3. Ajuste, se preciso, o **tipo** de uma despesa, o **nº do documento fiscal** e o **nº da autorização prévia**.
+4. **GERAR PLANILHA DE DESPESAS — ASGARD**: só entram as despesas elegíveis, exatamente no modelo (6 colunas, aba Configuracao oculta preservada, sem colunas extras). O arquivo fica guardado com **hash** em **Exportações deste mês** → **Baixar** → importar no Asgard.
+5. **Reexportar** o mesmo mês exige **justificativa** (gera nova versão, ex.: `despesas-asgard-2026-12-v2.xls`; a anterior é preservada).
+6. Depois de importar, registre a situação: **Importada no Asgard** ou **Com erros** (descreva os erros).
+7. **Tabela gerencial (CSV):** todas as despesas pagas do mês com Categoria Pai, rubrica, dedutibilidade, livros, Categoria CNJ, natureza e situação — para conferência (não vai ao Asgard).
 
 ---
 
@@ -662,7 +671,7 @@ Se algum contrato individual previr condição **mais favorável** que a CCT em 
 2. **Depois do fim do mês:** cada funcionário gera o espelho e o extrato e se manifesta (**Meus documentos**). A gestão aprova em **Aguardando aprovação**.
 3. **Relatórios → Exportar CSV** para a folha.
 4. **Configurações → Competências → fechar o mês**, com zero pendências.
-5. **Financeiro → Relatórios → Gerar relatório XLS Asgard** do mês anterior → importar no Asgard.
+5. **Financeiro → Relatórios → Planilha de despesas — Asgard** do mês anterior → conferir a prévia → gerar → importar no Asgard → registrar a situação.
 6. **Auditoria → Verificar integridade da cadeia.**
 7. **Banco de horas:** conferir créditos a vencer e registrar pagamentos em folha, se houver.
 

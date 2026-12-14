@@ -1,0 +1,266 @@
+codigo;categoria_pai;nome;ativo;dedutivel_ir;livro_receita_despesa;livro_caixa;diario_resumido;categoria_cnj;natureza;validacao_pendente;classificacao_original;observacoes
+PC01_001;01;Salários;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_002;01;Horas extras;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_003;01;Adicional de sobreaviso;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_004;01;Gratificações salariais;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_005;01;Adicionais trabalhistas;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_006;01;Comissões salariais;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_007;01;13º salário;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_008;01;Férias;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_009;01;Terço constitucional de férias;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_010;01;Verbas rescisórias;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_011;01;Aviso-prévio indenizado;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_012;01;FGTS;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_013;01;Multa rescisória do FGTS;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_014;01;INSS patronal;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_015;01;Vale-transporte;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_016;01;Vale-alimentação;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC01_017;01;Vale-refeição;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC01_018;01;Plano de saúde dos empregados;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC01_019;01;Plano odontológico dos empregados;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC01_020;01;Seguro de vida dos empregados;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC01_021;01;Exames admissionais;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_022;01;Exames demissionais;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_023;01;Exames periódicos;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_024;01;Medicina ocupacional;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_025;01;Segurança do trabalho;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_026;01;Equipamentos de proteção individual;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_027;01;Uniformes profissionais;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_028;01;Recrutamento e seleção;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_029;01;Serviços de gestão de pessoas;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC01_030;01;Sistema de controle de ponto;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC01_031;01;Bolsa-auxílio de estagiários;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC01_032;01;Seguro obrigatório de estagiários;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC02_001;02;Aluguel da serventia;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_002;02;Aluguel de imóvel para guarda de acervo;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_003;02;Aluguel de garagem institucional;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC02_004;02;Condomínio;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_005;02;IPTU;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_006;02;Taxa de coleta de lixo;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_007;02;Seguro patrimonial;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_008;02;Seguro contra incêndio;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_009;02;Energia elétrica;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_010;02;Água e esgoto;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_011;02;Gás;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_012;02;Serviços de limpeza;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_013;02;Dedetização;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_014;02;Manutenção predial;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_015;02;Manutenção elétrica;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_016;02;Manutenção hidráulica;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_017;02;Manutenção de ar-condicionado;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_018;02;Manutenção de elevadores;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_019;02;Reparos em portas e janelas;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_020;02;Pintura de manutenção;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_021;02;Serviços de chaveiro;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_022;02;Manutenção de extintores;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_023;02;Locação de mobiliário;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC02_024;02;Locação de equipamentos;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC03_001;03;Material de expediente;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC03_002;03;Papelaria;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC03_003;03;Papel para impressão;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC03_004;03;Toner e cartuchos;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC03_005;03;Etiquetas;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC03_006;03;Envelopes;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC03_007;03;Pastas e classificadores;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC03_008;03;Materiais para arquivamento;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC03_009;03;Materiais para encadernação;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC03_010;03;Suprimentos consumíveis de informática;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC03_011;03;Material gráfico institucional;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC03_012;03;Material de limpeza;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC03_013;03;Material de higiene;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC03_014;03;Material descartável;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC03_015;03;Água mineral;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC03_016;03;Material de copa consumível;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC03_017;03;Café e insumos de copa;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC03_018;03;Materiais de conservação de livros;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_001;04;Sistema de automação registral — ASGARD;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_002;04;Sistema financeiro — Officer;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_003;04;Google Workspace;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_004;04;Licenças periódicas de software;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_005;04;Ferramentas de inteligência artificial;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC04_006;04;Certificados digitais;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_007;04;Assinatura eletrônica;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_008;04;Serviços de informática;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_009;04;Suporte técnico;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_010;04;Manutenção de computadores;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_011;04;Manutenção de servidores;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_012;04;Manutenção de impressoras;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_013;04;Manutenção de scanners;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_014;04;Internet;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_015;04;Telefonia fixa;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_016;04;Telefonia móvel institucional;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_017;04;Hospedagem de site;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_018;04;Registro de domínio;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_019;04;Manutenção de site institucional;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_020;04;Armazenamento em nuvem;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_021;04;Serviços de backup;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_022;04;Antivírus;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_023;04;Firewall — licença periódica;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_024;04;Segurança cibernética;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_025;04;Monitoramento de infraestrutura;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_026;04;Testes de vulnerabilidade;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_027;04;Serviços de recuperação de dados;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_028;04;Locação de equipamentos de informática;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC04_029;04;Outsourcing de impressão;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC05_001;05;Reforma estrutural;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC05_002;05;Ampliação das instalações;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC05_003;05;Construção de dependências;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC05_004;05;Instalação de divisórias permanentes;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC05_005;05;Infraestrutura elétrica permanente;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC05_006;05;Infraestrutura lógica permanente;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC05_007;05;Infraestrutura hidráulica permanente;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC05_008;05;Projeto arquitetônico para reforma;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC05_009;05;Projeto de engenharia para obra;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC05_010;05;Projeto de interiores;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC05_011;05;Adequações estruturais de acessibilidade;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC05_012;05;Instalação de infraestrutura de climatização;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC05_013;05;Instalação de infraestrutura de segurança;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC06_001;06;Honorários contábeis;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC06_002;06;Assessoria fiscal e tributária;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC06_003;06;Assessoria jurídica institucional;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC06_004;06;Consultoria trabalhista;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC06_005;06;Consultoria em LGPD;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC06_006;06;Encarregado de proteção de dados;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC06_007;06;Consultoria de segurança da informação;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC06_008;06;Consultoria técnica registral;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC06_009;06;Consultoria em gestão administrativa;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC06_010;06;Auditoria financeira;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC06_011;06;Auditoria de processos;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC06_012;06;Auditoria de segurança;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC06_013;06;Serviços de engenharia — manutenção;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC06_014;06;Serviços técnicos de acessibilidade;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC06_015;06;Serviços terceirizados de limpeza;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC06_016;06;Serviços terceirizados de vigilância;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC06_017;06;Serviços de tradução institucional;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC07_001;07;Digitalização de livros;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC07_002;07;Digitalização de documentos;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC07_003;07;Restauração de livros;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC07_004;07;Conservação de documentos;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC07_005;07;Encadernação de livros;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC07_006;07;Tratamento de acervo;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC07_007;07;Higienização de acervo;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC07_008;07;Indexação de documentos;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC07_009;07;Guarda terceirizada de documentos;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC07_010;07;Descarte seguro de documentos;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC07_011;07;Transporte contratado de acervo;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC08_001;08;Monitoramento de alarmes;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC08_002;08;Monitoramento de câmeras;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC08_003;08;Segurança privada;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC08_004;08;Manutenção de alarmes;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC08_005;08;Manutenção de câmeras;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC08_006;08;Manutenção de controle de acesso;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC08_007;08;Locação de equipamentos de segurança;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC08_008;08;Seguro de responsabilidade civil profissional;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC09_001;09;Cursos técnicos registrais;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC09_002;09;Treinamento de empregados;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC09_003;09;Treinamento em LGPD;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC09_004;09;Treinamento em segurança da informação;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC09_005;09;Treinamento em atendimento;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC09_006;09;Inscrição em congressos profissionais;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC09_007;09;Inscrição em seminários profissionais;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC09_008;09;Livros técnicos profissionais;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC09_009;09;Assinaturas de periódicos jurídicos;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC09_010;09;Assinaturas de bases jurídicas;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC09_011;09;Consultoria PQTA;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC09_012;09;Inscrição no PQTA;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC09_013;09;Auditoria PQTA;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC09_014;09;Consultoria ISO;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC09_015;09;Certificação ISO;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC09_016;09;Auditoria ISO;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC09_017;09;Hospedagem para capacitação profissional;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC09_018;09;Deslocamento para capacitação profissional;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC10_001;10;Comunicação institucional;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC10_002;10;Desenvolvimento de identidade visual;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC10_003;10;Design gráfico institucional;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC10_004;10;Material informativo ao usuário;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC10_005;10;Impressão de cartilhas e orientações;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC10_006;10;Serviços de sinalização de acessibilidade;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC10_007;10;Sistema de avaliação de atendimento;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC10_008;10;Sistema de gerenciamento de filas;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC10_009;10;Serviços de comunicação com usuários;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC11_001;11;Tarifa de manutenção de conta institucional;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC11_002;11;Tarifa de emissão de boletos própria;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CCCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC11_003;11;Tarifas de transferências institucionais;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC11_004;11;Tarifas bancárias administrativas;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC11_005;11;Locação de equipamento de pagamento;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC11_006;11;Juros de financiamento institucional;S;S;S;S;S;OUTRAS_DESPESAS;DESPESA_DEDUTIVEL;S;CCCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC11_007;11;Encargos financeiros próprios;S;S;S;S;S;OUTRAS_DESPESAS;DESPESA_DEDUTIVEL;S;CCCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC12_001;12;Diligências próprias — serviços contratados;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC12_002;12;Correios — despesas administrativas;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC12_003;12;Postagens institucionais;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;N;SSSS;
+PC12_004;12;Serviços de mensageria;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC12_005;12;Transporte contratado de documentos;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC12_006;12;Publicações de responsabilidade da serventia;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC12_007;12;Deslocamentos institucionais próprios;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC12_008;12;Combustível de uso institucional;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC12_009;12;Estacionamento em diligências institucionais;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC12_010;12;Pedágios em deslocamentos institucionais;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;N;NSNS;
+PC13_001;13;ISSQN próprio suportado pela serventia;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;TRIBUTO_PROPRIO;S;SSSS;Categoria CNJ a confirmar na parametrização do Justiça Aberta.
+PC13_002;13;Taxas de licenciamento institucional;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Categoria CNJ a confirmar na parametrização do Justiça Aberta. Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC13_003;13;Taxas de funcionamento próprias;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Categoria CNJ a confirmar na parametrização do Justiça Aberta. Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC13_004;13;Taxas de fiscalização próprias;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Categoria CNJ a confirmar na parametrização do Justiça Aberta. Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC13_005;13;Taxas de vistoria institucional;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;SSSS;Categoria CNJ a confirmar na parametrização do Justiça Aberta.
+PC13_006;13;Taxas do Corpo de Bombeiros;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;SSSS;Categoria CNJ a confirmar na parametrização do Justiça Aberta.
+PC13_007;13;Emolumentos pagos a terceiros pela serventia;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;SSSS;Categoria CNJ a confirmar na parametrização do Justiça Aberta.
+PC13_008;13;Contribuições compulsórias próprias;S;S;S;S;S;DESPESAS_FUNCIONAMENTO;DESPESA_DEDUTIVEL;S;CSCS;Categoria CNJ a confirmar na parametrização do Justiça Aberta. Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC14_001;14;Mensalidade ANOREG;S;N;S;N;S;OUTRAS_DESPESAS;DESPESA_NAO_DEDUTIVEL;S;NCNS;Admissibilidade condicionada à finalidade institucional, documentação e razoabilidade (CNFE-SC, art. 247). Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC14_002;14;Mensalidade IRIB;S;N;S;N;S;OUTRAS_DESPESAS;DESPESA_NAO_DEDUTIVEL;S;NCNS;Admissibilidade condicionada à finalidade institucional, documentação e razoabilidade (CNFE-SC, art. 247). Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC14_003;14;Mensalidade ARPEN;S;N;S;N;S;OUTRAS_DESPESAS;DESPESA_NAO_DEDUTIVEL;S;NCNS;Admissibilidade condicionada à finalidade institucional, documentação e razoabilidade (CNFE-SC, art. 247). Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC14_004;14;Mensalidade IRTDPJ;S;N;S;N;S;OUTRAS_DESPESAS;DESPESA_NAO_DEDUTIVEL;S;NCNS;Admissibilidade condicionada à finalidade institucional, documentação e razoabilidade (CNFE-SC, art. 247). Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC14_005;14;Contribuições associativas facultativas;S;N;S;N;S;OUTRAS_DESPESAS;DESPESA_NAO_DEDUTIVEL;S;NCNS;Admissibilidade condicionada à finalidade institucional, documentação e razoabilidade (CNFE-SC, art. 247). Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC14_006;14;Confraternização institucional;S;N;S;N;S;OUTRAS_DESPESAS;DESPESA_NAO_DEDUTIVEL;S;NCNS;Admissibilidade condicionada à finalidade institucional, documentação e razoabilidade (CNFE-SC, art. 247). Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC14_007;14;Presentes institucionais aos empregados;S;N;S;N;S;OUTRAS_DESPESAS;DESPESA_NAO_DEDUTIVEL;S;NCNS;Admissibilidade condicionada à finalidade institucional, documentação e razoabilidade (CNFE-SC, art. 247). Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC14_008;14;Premiações não salariais;S;S;S;S;S;OUTRAS_DESPESAS;DESPESA_DEDUTIVEL;S;CCCS;Admissibilidade condicionada à finalidade institucional, documentação e razoabilidade (CNFE-SC, art. 247). Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC14_009;14;Brindes institucionais;S;N;S;N;S;OUTRAS_DESPESAS;DESPESA_NAO_DEDUTIVEL;S;NCNS;Admissibilidade condicionada à finalidade institucional, documentação e razoabilidade (CNFE-SC, art. 247). Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC14_010;14;Decoração natalina consumível;S;N;S;N;S;OUTRAS_DESPESAS;DESPESA_NAO_DEDUTIVEL;S;NCNS;Admissibilidade condicionada à finalidade institucional, documentação e razoabilidade (CNFE-SC, art. 247). Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC14_011;14;Serviços de decoração institucional;S;N;S;N;S;DESPESAS_FUNCIONAMENTO;DESPESA_NAO_DEDUTIVEL;S;NCNS;Admissibilidade condicionada à finalidade institucional, documentação e razoabilidade (CNFE-SC, art. 247). Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC14_012;14;Serviços de paisagismo institucional;S;N;S;N;S;OUTRAS_DESPESAS;DESPESA_NAO_DEDUTIVEL;S;NCNS;Admissibilidade condicionada à finalidade institucional, documentação e razoabilidade (CNFE-SC, art. 247). Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC14_013;14;Despesas de eventos institucionais;S;S;S;S;S;OUTRAS_DESPESAS;DESPESA_DEDUTIVEL;S;CCCS;Admissibilidade condicionada à finalidade institucional, documentação e razoabilidade (CNFE-SC, art. 247). Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC15_001;15;Repasse ao juiz de paz;S;N;N;N;N;NAO_SE_APLICA;REPASSE_TERCEIROS;S;NNNN;Mero repasse (CNFE-SC, art. 244): escriturar no Livro de Controle de Depósito Prévio, não no LDARD. Categoria CNJ a verificar.
+PC15_002;15;Repasse de publicação de edital;S;N;N;N;N;NAO_SE_APLICA;REPASSE_TERCEIROS;S;NNNN;Mero repasse (CNFE-SC, art. 244): escriturar no Livro de Controle de Depósito Prévio, não no LDARD. Categoria CNJ a verificar.
+PC15_003;15;Repasse de Correios;S;N;N;N;N;NAO_SE_APLICA;REPASSE_TERCEIROS;S;NNNN;Mero repasse (CNFE-SC, art. 244): escriturar no Livro de Controle de Depósito Prévio, não no LDARD. Categoria CNJ a verificar.
+PC15_004;15;Repasse de postagens de interesse do usuário;S;N;N;N;N;NAO_SE_APLICA;REPASSE_TERCEIROS;S;NNNN;Mero repasse (CNFE-SC, art. 244): escriturar no Livro de Controle de Depósito Prévio, não no LDARD. Categoria CNJ a verificar.
+PC15_005;15;Repasse de diligências custeadas pelo usuário;S;N;N;N;N;NAO_SE_APLICA;REPASSE_TERCEIROS;S;NNNN;Mero repasse (CNFE-SC, art. 244): escriturar no Livro de Controle de Depósito Prévio, não no LDARD. Categoria CNJ a verificar.
+PC15_006;15;Repasse às centrais eletrônicas;S;N;N;N;N;NAO_SE_APLICA;REPASSE_TERCEIROS;S;NNNN;Mero repasse (CNFE-SC, art. 244): escriturar no Livro de Controle de Depósito Prévio, não no LDARD. Categoria CNJ a verificar.
+PC15_007;15;Repasse ao ONR — valores de terceiros;S;N;N;N;N;NAO_SE_APLICA;REPASSE_TERCEIROS;S;NNNN;Mero repasse (CNFE-SC, art. 244): escriturar no Livro de Controle de Depósito Prévio, não no LDARD. Categoria CNJ a verificar.
+PC15_008;15;Repasse à CRC — valores de terceiros;S;N;N;N;N;NAO_SE_APLICA;REPASSE_TERCEIROS;S;NNNN;Mero repasse (CNFE-SC, art. 244): escriturar no Livro de Controle de Depósito Prévio, não no LDARD. Categoria CNJ a verificar.
+PC15_009;15;Repasse ao ON-RTDPJ — valores de terceiros;S;N;N;N;N;NAO_SE_APLICA;REPASSE_TERCEIROS;S;NNNN;Mero repasse (CNFE-SC, art. 244): escriturar no Livro de Controle de Depósito Prévio, não no LDARD. Categoria CNJ a verificar.
+PC15_010;15;Repasse a outras serventias;S;N;N;N;N;NAO_SE_APLICA;REPASSE_TERCEIROS;S;NNNN;Mero repasse (CNFE-SC, art. 244): escriturar no Livro de Controle de Depósito Prévio, não no LDARD. Categoria CNJ a verificar.
+PC15_011;15;Repasse de certidões de outras serventias;S;N;N;N;N;NAO_SE_APLICA;REPASSE_TERCEIROS;S;NNNN;Mero repasse (CNFE-SC, art. 244): escriturar no Livro de Controle de Depósito Prévio, não no LDARD. Categoria CNJ a verificar.
+PC15_012;15;Encargos de intermediação financeira — art. 244, VI;S;N;N;N;N;NAO_SE_APLICA;REPASSE_TERCEIROS;S;NNNN;Mero repasse (CNFE-SC, art. 244): escriturar no Livro de Controle de Depósito Prévio, não no LDARD. Categoria CNJ a verificar.
+PC15_013;15;Encargos de parcelamento — art. 244, VI;S;N;N;N;N;NAO_SE_APLICA;REPASSE_TERCEIROS;S;NNNN;Mero repasse (CNFE-SC, art. 244): escriturar no Livro de Controle de Depósito Prévio, não no LDARD. Categoria CNJ a verificar.
+PC15_014;15;Taxas de cartão abrangidas pelo art. 244, VI;S;N;N;N;N;NAO_SE_APLICA;REPASSE_TERCEIROS;S;NNNN;Mero repasse (CNFE-SC, art. 244): escriturar no Livro de Controle de Depósito Prévio, não no LDARD. Categoria CNJ a verificar.
+PC15_015;15;Outros repasses de terceiros;S;N;N;N;N;NAO_SE_APLICA;REPASSE_TERCEIROS;S;NNNN;Mero repasse (CNFE-SC, art. 244): escriturar no Livro de Controle de Depósito Prévio, não no LDARD. Categoria CNJ a verificar.
+PC16_001;16;Recolhimento de FRJ arrecadado;S;N;N;N;N;DESPESAS_LEGAIS;REPASSE_LEGAL;S;NNNN;"Não é despesa própria (CNFE-SC, art. 243, § 11); aparece nos campos informativos do LDARD. Categoria CNJ sugerida, a confirmar."
+PC16_002;16;ISSQN por substituição tributária;S;N;N;N;N;DESPESAS_LEGAIS;REPASSE_LEGAL;S;NNNN;"Não é despesa própria (CNFE-SC, art. 243, § 11); aparece nos campos informativos do LDARD. Categoria CNJ sugerida, a confirmar."
+PC16_003;16;Recolhimento de FACE arrecadada;S;N;N;N;N;DESPESAS_LEGAIS;REPASSE_LEGAL;S;NNNN;"Não é despesa própria (CNFE-SC, art. 243, § 11); aparece nos campos informativos do LDARD. Categoria CNJ sugerida, a confirmar."
+PC16_004;16;Repasse de fundos compulsórios de terceiros;S;N;N;N;N;DESPESAS_LEGAIS;REPASSE_LEGAL;S;NNNN;"Não é despesa própria (CNFE-SC, art. 243, § 11); aparece nos campos informativos do LDARD. Categoria CNJ sugerida, a confirmar."
+PC16_005;16;Repasse de tributos retidos de terceiros;S;N;N;N;N;NAO_SE_APLICA;REPASSE_LEGAL;S;NNNN;"Não é despesa própria (CNFE-SC, art. 243, § 11); aparece nos campos informativos do LDARD. Categoria CNJ sugerida, a confirmar."
+PC17_001;17;Emolumentos diferidos devidos ao antigo delegatário;S;N;S;N;S;NAO_SE_APLICA;DESPESA_NAO_DEDUTIVEL;S;NSNS;Regra especial do CNFE-SC, art. 245 (receita e depois despesa). Categoria CNJ a verificar.
+PC17_002;17;FRJ vinculado aos valores do antigo delegatário;S;N;S;N;S;NAO_SE_APLICA;DESPESA_NAO_DEDUTIVEL;S;NSNS;Regra especial do CNFE-SC, art. 245 (receita e depois despesa). Categoria CNJ a verificar.
+PC17_003;17;ISS vinculado aos valores do antigo delegatário;S;N;S;N;S;NAO_SE_APLICA;DESPESA_NAO_DEDUTIVEL;S;NSNS;Regra especial do CNFE-SC, art. 245 (receita e depois despesa). Categoria CNJ a verificar.
+PC18_001;18;INSS retido dos empregados;S;N;N;N;N;NAO_SE_APLICA;RETENCAO;N;NNNN;Retenção já compreendida na folha bruta: não lançar de novo como despesa.
+PC18_002;18;IRRF retido dos empregados;S;N;N;N;N;NAO_SE_APLICA;RETENCAO;N;NNNN;Retenção já compreendida na folha bruta: não lançar de novo como despesa.
+PC18_003;18;Pensão alimentícia retida em folha;S;N;N;N;N;NAO_SE_APLICA;RETENCAO;N;NNNN;Retenção já compreendida na folha bruta: não lançar de novo como despesa.
+PC18_004;18;Consignados descontados dos empregados;S;N;N;N;N;NAO_SE_APLICA;RETENCAO;N;NNNN;Retenção já compreendida na folha bruta: não lançar de novo como despesa.
+PC18_005;18;Contribuição sindical retida;S;N;N;N;N;NAO_SE_APLICA;RETENCAO;N;NNNN;Retenção já compreendida na folha bruta: não lançar de novo como despesa.
+PC18_006;18;Coparticipação de plano de saúde dos empregados;S;N;N;N;N;NAO_SE_APLICA;RETENCAO;N;NNNN;Retenção já compreendida na folha bruta: não lançar de novo como despesa.
+PC19_001;19;Devolução de depósito prévio;S;N;N;N;N;NAO_SE_APLICA;RESTITUICAO;N;NNNN;"Restituição não é despesa operacional; emolumentos e FRJ restituídos entram a débito da receita (CNFE-SC, art. 243, § 9º)."
+PC19_002;19;Devolução de saldo remanescente;S;N;N;N;N;NAO_SE_APLICA;RESTITUICAO;N;NNNN;"Restituição não é despesa operacional; emolumentos e FRJ restituídos entram a débito da receita (CNFE-SC, art. 243, § 9º)."
+PC19_003;19;Devolução de pagamento em duplicidade;S;N;N;N;N;NAO_SE_APLICA;RESTITUICAO;N;NNNN;"Restituição não é despesa operacional; emolumentos e FRJ restituídos entram a débito da receita (CNFE-SC, art. 243, § 9º)."
+PC19_004;19;Estorno de recebimento indevido;S;N;N;N;N;NAO_SE_APLICA;ESTORNO;N;NNNN;"Restituição não é despesa operacional; emolumentos e FRJ restituídos entram a débito da receita (CNFE-SC, art. 243, § 9º)."
+PC19_005;19;Restituição de emolumentos;S;N;S;S;S;NAO_SE_APLICA;RESTITUICAO;S;NSCC;"Restituição não é despesa operacional; emolumentos e FRJ restituídos entram a débito da receita (CNFE-SC, art. 243, § 9º). Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente."
+PC19_006;19;Restituição de FRJ;S;N;S;N;S;NAO_SE_APLICA;RESTITUICAO;S;NSNC;"Restituição não é despesa operacional; emolumentos e FRJ restituídos entram a débito da receita (CNFE-SC, art. 243, § 9º). Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente."
+PC19_007;19;Restituição de valores de terceiros;S;N;N;N;N;NAO_SE_APLICA;RESTITUICAO;N;NNNN;"Restituição não é despesa operacional; emolumentos e FRJ restituídos entram a débito da receita (CNFE-SC, art. 243, § 9º)."
+PC20_001;20;Transferência entre contas institucionais;S;N;N;N;N;NAO_SE_APLICA;TRANSFERENCIA_INTERNA;N;NNNN;
+PC20_002;20;Transferência de caixa para banco;S;N;N;N;N;NAO_SE_APLICA;TRANSFERENCIA_INTERNA;N;NNNN;
+PC20_003;20;Suprimento de caixa;S;N;N;N;N;NAO_SE_APLICA;TRANSFERENCIA_INTERNA;N;NNNN;
+PC20_004;20;Aplicação financeira de recursos próprios;S;N;N;N;N;NAO_SE_APLICA;MOVIMENTACAO_FINANCEIRA;N;NNNN;
+PC20_005;20;Caução locatícia restituível;S;N;N;N;N;NAO_SE_APLICA;MOVIMENTACAO_FINANCEIRA;N;NNNN;
+PC20_006;20;Amortização do principal de empréstimo;S;N;N;N;N;NAO_SE_APLICA;MOVIMENTACAO_FINANCEIRA;N;NNNN;
+PC20_007;20;Adiantamento a fornecedor;S;N;N;N;N;NAO_SE_APLICA;ADIANTAMENTO;N;NNNN;
+PC20_008;20;Adiantamento salarial;S;N;N;N;N;NAO_SE_APLICA;ADIANTAMENTO;N;NNNN;
+PC20_009;20;Liquidação de fatura de cartão já escriturada;S;N;N;N;N;NAO_SE_APLICA;MOVIMENTACAO_FINANCEIRA;N;NNNN;
+PC21_001;21;FIC-SREI — ONR;S;S;S;S;S;DESPESAS_LEGAIS;DESPESA_DEDUTIVEL;S;CSCS;Fundo obrigatório (FIC) incluído pelo Asgard e ausente da tabela aprovada: dedutibilidade e Categoria CNJ a confirmar com o contador. Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC21_002;21;FIC-RTDPJ — ON-RTDPJ;S;S;S;S;S;DESPESAS_LEGAIS;DESPESA_DEDUTIVEL;S;CSCS;Fundo obrigatório (FIC) incluído pelo Asgard e ausente da tabela aprovada: dedutibilidade e Categoria CNJ a confirmar com o contador. Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.
+PC21_003;21;FIC-RCPN — ON-RCPN;S;S;S;S;S;DESPESAS_LEGAIS;DESPESA_DEDUTIVEL;S;CSCS;Fundo obrigatório (FIC) incluído pelo Asgard e ausente da tabela aprovada: dedutibilidade e Categoria CNJ a confirmar com o contador. Classificação condicionada convertida em Sim por decisão da administração: validação jurídica e tributária pendente.

@@ -9,6 +9,8 @@ import { sha256Hex } from '../crypto.ts';
 import { scanBytes } from '../antivirus.ts';
 import { safeFilename } from '../files.ts';
 import { cellTexts, excelDate, readZip, sharedStrings, sheets, writeZip, xmlEscape, type ZipEntries } from '../xlsx.ts';
+import { CNJ_LABEL, classificationOf, NATURE_LABEL, toCsv, type Classification } from './financePlan.ts';
+import { formatCents, toCents } from '../../domain/money.ts';
 
 // Relatório XLS para importação no Asgard: preenche o modelo enviado pela serventia com as despesas PAGAS
 // no mês de referência (uma linha por pagamento). Colunas do modelo: Data, Tipo, Descrição, Valor,
@@ -107,9 +109,11 @@ async function assertType(db: Db, value: string): Promise<void> {
 }
 
 export type AsgardRow = {
-  expense_id: string; paid_on: string; description: string; supplier_name: string | null; amount: string;
+  expense_id: string; paid_on: string; description: string; supplier_name: string | null; supplier_doc: string | null; amount: string;
   category: string; own_type: string | null; supplier_type: string | null; category_type: string | null;
   fiscal_doc: string | null; prior_auth: string | null; type: string | null; type_source: 'DESPESA' | 'FORNECEDOR' | 'CATEGORIA' | null;
+  /** Classificação congelada no pagamento (ou a atual da rubrica, para pagamentos anteriores ao plano de contas). */
+  cls: Classification | null; legacy: boolean;
 };
 
 /** Despesas pagas no mês (data do pagamento), com o tipo resolvido: despesa → fornecedor → categoria. */
@@ -119,12 +123,18 @@ export async function listMonth(ctx: Ctx, month: string): Promise<AsgardRow[]> {
   const t = await getTemplate();
   const valid = new Set(t?.types ?? []);
   const rows = await query<Omit<AsgardRow, 'type' | 'type_source'>>(getPool(),
-    `SELECT e.id AS expense_id, p.paid_on, e.description, s.name AS supplier_name, p.amount::text AS amount, fc.name AS category,
-            x.asgard_type AS own_type, s.asgard_type AS supplier_type, fc.asgard_type AS category_type, x.fiscal_doc, x.prior_auth
+    `SELECT e.id AS expense_id, p.paid_on, e.description, s.name AS supplier_name, s.document_hmac AS supplier_doc, p.amount::text AS amount, fc.name AS category,
+            x.asgard_type AS own_type, s.asgard_type AS supplier_type, fc.asgard_type AS category_type, x.fiscal_doc, x.prior_auth,
+            p.classification AS cls, fc.legacy, fc.id AS category_id
        FROM expense_payments p JOIN expenses e ON e.id = p.expense_id JOIN finance_categories fc ON fc.id = e.category_id
        LEFT JOIN suppliers s ON s.id = e.supplier_id LEFT JOIN expense_asgard x ON x.expense_id = e.id
       WHERE to_char(p.paid_on, 'YYYY-MM') = $1 ORDER BY p.paid_on, e.description`, [month]);
-  return rows.map((r) => {
+  const current = new Map<string, Classification | null>();
+  for (const r of rows as (typeof rows[number] & { category_id: string })[]) {
+    if (!r.cls && !current.has(r.category_id)) current.set(r.category_id, await classificationOf(getPool(), r.category_id));
+  }
+  return (rows as (typeof rows[number] & { category_id: string })[]).map(({ category_id, ...r }) => {
+    if (!r.cls) r.cls = current.get(category_id) ?? null;
     const pick: [string | null, AsgardRow['type_source']][] = [[r.own_type, 'DESPESA'], [r.supplier_type, 'FORNECEDOR'], [r.category_type, 'CATEGORIA']];
     const found = pick.find(([v]) => v && valid.has(v));
     return { ...r, type: found?.[0] ?? null, type_source: found?.[1] ?? null };
@@ -203,21 +213,110 @@ export function fillTemplate(parsed: Parsed, rows: { date: string; type: string;
   return writeZip(out);
 }
 
-/** Gera a planilha do mês. Recusa se faltar tipo em alguma despesa paga. Exportação auditada. */
-export async function buildMonthFile(ctx: Ctx, month: string): Promise<{ filename: string; bytes: Buffer; rows: number }> {
-  await requireAsgard(ctx);
+/** Prévia da exportação: o que entra (rubricas do Livro de Receita e Despesa), o que fica fora e por quê, e o que conferir. */
+export async function previewMonth(ctx: Ctx, month: string) {
   const rows = await listMonth(ctx, month);
+  const eligible = rows.filter((r) => r.cls ? r.cls.ldard : true);
+  const excluded = rows.filter((r) => r.cls && !r.cls.ldard).map((r) => ({
+    ...r, reason: `${r.cls!.natureza ? NATURE_LABEL[r.cls!.natureza as keyof typeof NATURE_LABEL] : 'Rubrica'} — não entra no Livro de Receita e Despesa`,
+  }));
+  const key = (r: AsgardRow) => `${r.paid_on}|${r.amount}|${(r.supplier_name ?? r.description).toLowerCase()}`;
+  const seen = new Map<string, number>();
+  for (const r of rows) seen.set(key(r), (seen.get(key(r)) ?? 0) + 1);
+  const docs = new Map<string, number>();
+  for (const r of rows) if (r.fiscal_doc) docs.set(`${r.supplier_doc ?? r.supplier_name}|${r.fiscal_doc}`, (docs.get(`${r.supplier_doc ?? r.supplier_name}|${r.fiscal_doc}`) ?? 0) + 1);
+  const duplicates = rows.filter((r) => (seen.get(key(r)) ?? 0) > 1 || (r.fiscal_doc && (docs.get(`${r.supplier_doc ?? r.supplier_name}|${r.fiscal_doc}`) ?? 0) > 1));
+  const sum = (xs: AsgardRow[]) => xs.reduce((a, r) => a + toCents(r.amount), 0);
+  const { from, to } = monthBounds(month);
+  const previous = await query<{ id: string; generated_at: Date; generated_by_name: string; rows: number; total: string; sha256: string; status: string; reexport_reason: string | null }>(getPool(),
+    `SELECT x.id, x.generated_at, u.display_name AS generated_by_name, x.rows, x.total::text, x.sha256, x.status, x.reexport_reason
+       FROM asgard_exports x JOIN users u ON u.id = x.generated_by WHERE x.period_from <= $2 AND x.period_to >= $1 ORDER BY x.generated_at DESC`, [from, to]);
+  return {
+    rows, eligible, excluded, duplicates,
+    unrecognized: eligible.filter((r) => !r.type),
+    missingDocs: eligible.filter((r) => !r.fiscal_doc),
+    pendingReview: eligible.filter((r) => r.cls?.validacaoPendente),
+    legacy: eligible.filter((r) => r.legacy),
+    totals: { all: sum(rows), eligible: sum(eligible), excluded: sum(excluded) },
+    previous,
+  };
+}
+
+function monthBounds(month: string) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new AppError('Mês inválido.');
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return { from: `${month}-01`, to: `${month}-${String(last).padStart(2, '0')}` };
+}
+
+/**
+ * Gera e guarda a planilha de importação do Asgard (somente as despesas do Livro de Receita e Despesa), com hash.
+ * Se o mês já foi exportado, exige justificativa (reexportação registrada). Recusa se faltar tipo do Asgard.
+ */
+export async function generateExport(ctx: Ctx, month: string, reason?: string | null): Promise<{ id: string; rows: number }> {
+  await requireAsgard(ctx);
+  const pv = await previewMonth(ctx, month);
   const tpl = await queryOne<{ filename: string; content: Buffer }>(getPool(), 'SELECT filename, content FROM asgard_templates WHERE replaced_at IS NULL');
-  if (!tpl) throw new AppError('Envie primeiro o modelo do Asgard (Financeiro → Relatórios → Gerar relatório XLS Asgard).');
-  const missing = rows.filter((r) => !r.type);
-  if (missing.length) throw new AppError(`${missing.length} despesa(s) paga(s) sem tipo do Asgard (ex.: ${missing.slice(0, 3).map((r) => r.description).join('; ')}). Defina o tipo antes de gerar.`);
-  const bytes = fillTemplate(parseTemplate(tpl.content), rows.map((r) => ({
+  if (!tpl) throw new AppError('Envie primeiro o modelo do Asgard (Financeiro → Relatórios → Planilha do Asgard).');
+  if (!pv.eligible.length) throw new AppError('Nenhuma despesa do Livro de Receita e Despesa paga neste mês.');
+  if (pv.unrecognized.length) throw new AppError(`${pv.unrecognized.length} despesa(s) sem tipo do Asgard (ex.: ${pv.unrecognized.slice(0, 3).map((r) => r.description).join('; ')}). Defina o tipo antes de gerar.`);
+  const prev = pv.previous[0];
+  if (prev && (!reason || reason.trim().length < 5)) {
+    throw new AppError(`Este mês já foi exportado em ${prev.generated_at.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })} por ${prev.generated_by_name}. Para gerar de novo, informe a justificativa da reexportação.`);
+  }
+  const bytes = fillTemplate(parseTemplate(tpl.content), pv.eligible.map((r) => ({
     date: r.paid_on, type: r.type!, description: r.supplier_name && !r.description.includes(r.supplier_name) ? `${r.description} - ${r.supplier_name}` : r.description,
     amount: r.amount, fiscalDoc: r.fiscal_doc, priorAuth: r.prior_auth,
   })));
   const ext = /\.xlsx$/i.test(tpl.filename) ? 'xlsx' : 'xls';
-  await audit(getPool(), ctx, { action: 'ASGARD_EXPORTADO', entityType: 'relatorio', entityId: `asgard:${month}`, summary: `Planilha do Asgard de ${month} gerada (${rows.length} despesa(s) paga(s))` });
-  return { filename: `despesas-asgard-${month}.${ext}`, bytes, rows: rows.length };
+  const { from, to } = monthBounds(month);
+  const sha = sha256Hex(bytes);
+  const total = pv.eligible.reduce((a, r) => a + toCents(r.amount), 0);
+  return tx(async (c) => {
+    const x = (await queryOne<{ id: string }>(c,
+      `INSERT INTO asgard_exports (period_from, period_to, filename, content, sha256, rows, total, expense_ids, reexport_of, reexport_reason, generated_by)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+      [from, to, `despesas-asgard-${month}${prev ? `-v${pv.previous.length + 1}` : ''}.${ext}`, bytes, sha, pv.eligible.length, (total / 100).toFixed(2),
+        pv.eligible.map((r) => r.expense_id), prev?.id ?? null, prev ? reason!.trim() : null, ctx.principal.userId]))!;
+    await audit(c, ctx, { action: prev ? 'ASGARD_REEXPORTADO' : 'ASGARD_EXPORTADO', entityType: 'asgard_export', entityId: x.id,
+      summary: `Planilha do Asgard de ${month}: ${pv.eligible.length} despesa(s), ${formatCents(total)} (sha256 ${sha.slice(0, 16)}…; ${pv.excluded.length} fora do livro)${prev ? ` — reexportação: ${reason!.trim()}` : ''}` });
+    return { id: x.id, rows: pv.eligible.length };
+  });
+}
+
+export async function downloadExport(ctx: Ctx, id: string) {
+  await requireAsgard(ctx);
+  const x = await queryOne<{ filename: string; content: Buffer; sha256: string }>(getPool(), 'SELECT filename, content, sha256 FROM asgard_exports WHERE id = $1', [z.uuid().parse(id)]);
+  if (!x) throw new NotFoundError('Exportação não encontrada.');
+  await audit(getPool(), ctx, { action: 'ASGARD_DOWNLOAD', entityType: 'asgard_export', entityId: id, summary: `Download da planilha ${x.filename}` });
+  return x;
+}
+
+/** Situação da importação no Asgard (conferência posterior): importada ou com erros (descrição). */
+export async function setExportStatus(ctx: Ctx, id: string, status: 'IMPORTADA' | 'COM_ERROS', notes?: string | null): Promise<void> {
+  await requireAsgard(ctx);
+  if (status === 'COM_ERROS' && (!notes || notes.trim().length < 3)) throw new AppError('Descreva os erros apontados pelo Asgard.');
+  await tx(async (c) => {
+    const r = await queryOne<{ filename: string }>(c, 'UPDATE asgard_exports SET status = $2, status_notes = $3 WHERE id = $1 RETURNING filename', [z.uuid().parse(id), status, notes?.trim() || null]);
+    if (!r) throw new NotFoundError('Exportação não encontrada.');
+    await audit(c, ctx, { action: 'ASGARD_SITUACAO', entityType: 'asgard_export', entityId: id, summary: `${r.filename}: ${status === 'IMPORTADA' ? 'importada no Asgard' : `erros na importação — ${notes!.trim()}`}` });
+  });
+}
+
+/** Tabela gerencial de despesas do mês (conferência; não é o arquivo de importação). CSV para Excel. */
+export async function managementCsv(ctx: Ctx, month: string): Promise<Buffer> {
+  const pv = await previewMonth(ctx, month);
+  const ex = new Set(pv.excluded.map((r) => r.expense_id));
+  const yn = (b: boolean | undefined) => (b === undefined ? '' : b ? 'Sim' : 'Não');
+  await audit(getPool(), ctx, { action: 'FIN_TABELA_GERENCIAL', entityType: 'relatorio', entityId: `despesas:${month}`, summary: `Tabela gerencial de despesas de ${month} exportada` });
+  return toCsv([
+    ['Data', 'Categoria Pai', 'Categoria', 'Descrição', 'Fornecedor', 'Documento fiscal', 'Autorização', 'Valor', 'Dedutível IR', 'LRD', 'Livro Caixa',
+      'Diário Resumido', 'Categoria CNJ', 'Natureza', 'Tipo no Asgard', 'Situação'],
+    ...pv.rows.map((r) => [r.paid_on.split('-').reverse().join('/'), r.cls?.categoriaPai ?? (r.legacy ? 'Legado' : ''), r.category, r.description, r.supplier_name,
+      r.fiscal_doc, r.prior_auth, (toCents(r.amount) / 100).toFixed(2).replace('.', ','), yn(r.cls?.dedutivel), yn(r.cls?.ldard), yn(r.cls?.livroCaixa),
+      yn(r.cls?.diarioResumido), r.cls?.cnj ? CNJ_LABEL[r.cls.cnj as keyof typeof CNJ_LABEL] : '', r.cls?.natureza ? NATURE_LABEL[r.cls.natureza as keyof typeof NATURE_LABEL] : '',
+      r.type, ex.has(r.expense_id) ? 'Fora do Livro de Receita e Despesa' : r.type ? 'Exportável ao Asgard' : 'Sem tipo do Asgard']),
+  ]);
 }
 
 /** Categorias e fornecedores ativos com a correspondência atual (tela de configuração). */
@@ -225,7 +324,7 @@ export async function listDefaults(ctx: Ctx) {
   await requireAsgard(ctx);
   const db = getPool();
   const [categories, suppliers] = await Promise.all([
-    query<{ id: string; name: string; asgard_type: string | null }>(db, "SELECT id, name, asgard_type FROM finance_categories WHERE active AND kind <> 'RECEITA' ORDER BY sort_order, name"),
+    query<{ id: string; name: string; asgard_type: string | null }>(db, "SELECT id, name, asgard_type FROM finance_categories WHERE active AND kind <> 'RECEITA' AND (legacy OR parent_id IS NULL OR asgard_type IS NULL) ORDER BY sort_order, name"),
     query<{ id: string; name: string; asgard_type: string | null }>(db, 'SELECT id, name, asgard_type FROM suppliers WHERE active ORDER BY name'),
   ]);
   return { categories, suppliers };

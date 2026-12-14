@@ -33,9 +33,9 @@ try {
   await page.waitForURL(/\/painel/);
 
   await page.goto(`${BASE}/financeiro?aba=relatorios`);
-  await page.click('a:has-text("Gerar relatório XLS Asgard")');
+  await page.click('a:has-text("Planilha de despesas — Asgard")');
   await page.waitForSelector('h2:has-text("Modelo do Asgard")');
-  check('Relatórios tem a aba "Gerar relatório XLS Asgard"', true);
+  check('Relatórios tem a aba "Planilha de despesas — Asgard"', true);
   await page.setInputFiles('#as-f', tpl);
   await page.click('form:has(#as-f) button[type=submit]');
   await page.waitForSelector('text=Modelo recebido', { timeout: 15000 });
@@ -43,7 +43,7 @@ try {
 
   await page.goto(`${BASE}/financeiro?aba=relatorios&sub=asgard&mes=${month}`);
   const semTipo = await page.locator('.tag:has-text("Sem tipo")').count();
-  check('Despesa paga do mês aparece sem tipo, e a geração fica bloqueada', semTipo > 0 && !(await page.locator('a:has-text("Gerar relatório XLS Asgard").btn-primary').count()), `${semTipo} sem tipo`);
+  check('Despesa paga do mês aparece sem tipo, e a geração fica bloqueada', semTipo > 0 && !(await page.locator('button:has-text("GERAR PLANILHA DE DESPESAS")').count()), `${semTipo} sem tipo`);
   // Correspondência padrão da categoria "Material…" (despesa paga do seed).
   const form = page.locator('form:has(input[name=target][value=categoria])', { hasText: 'Material' }).first();
   await form.locator('select').selectOption('MATERIAL DE LIMPEZA');
@@ -58,7 +58,11 @@ try {
     await page.waitForSelector('text=Despesa atualizada', { timeout: 10000 });
     await page.goto(`${BASE}/financeiro?aba=relatorios&sub=asgard&mes=${month}`);
   }
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('a.btn-primary:has-text("Gerar relatório XLS Asgard")')]);
+  check('Prévia mostra elegíveis e o que fica fora do livro', await page.locator('h2:has-text("Prévia da planilha")').isVisible());
+  await page.click('button:has-text("GERAR PLANILHA DE DESPESAS")');
+  await page.waitForSelector('h2:has-text("Exportações deste mês")', { timeout: 15000 });
+  check('Exportação registrada com hash', await page.locator('text=sha256').first().isVisible());
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('a.btn:has-text("Baixar")')]);
   const file = path.join(dir, dl.suggestedFilename());
   await dl.saveAs(file);
   const z = readZip(readFileSync(file));

@@ -1,3 +1,4 @@
+import { classificationOf } from './financePlan.ts';
 import { z } from 'zod';
 import { getPool, query, queryOne, tx, type Db } from '../db.ts';
 import type { Ctx, Principal } from '../context.ts';
@@ -61,8 +62,11 @@ export async function saveCostCenter(ctx: Ctx, input: { id?: string; code: strin
   });
 }
 
+export type FinanceCategoryOption = { id: string; code: string; name: string; kind: string; active: boolean; legacy: boolean; parent: string | null; in_ldard: boolean; nature: string | null };
 export async function listFinanceCategories() {
-  return query<{ id: string; code: string; name: string; kind: string; active: boolean }>(getPool(), 'SELECT id, code, name, kind, active FROM finance_categories ORDER BY sort_order, name');
+  return query<FinanceCategoryOption>(getPool(),
+    `SELECT c.id, c.code, c.name, c.kind, c.active, c.legacy, CASE WHEN p.code IS NULL THEN NULL ELSE p.code || ' — ' || p.name END AS parent, c.in_ldard, c.nature
+       FROM finance_categories c LEFT JOIN finance_parent_categories p ON p.id = c.parent_id ORDER BY p.code NULLS LAST, c.sort_order, c.name`);
 }
 
 export async function saveFinanceCategory(ctx: Ctx, input: { id?: string; code: string; name: string; kind: string; active: boolean }): Promise<void> {
@@ -409,8 +413,10 @@ export async function registerPayment(ctx: Ctx, id: string, input: z.input<typeo
     if (selfPayment && !(await ownerExempt(c, ctx.principal))) throw new ForbiddenError('Segregação de funções: quem solicitou ou aprovou não registra o pagamento.');
     if (d.amountCents !== toCents(e.amount)) throw new AppError('O valor pago deve ser igual ao valor aprovado (pagamentos parciais não são admitidos; ajuste exige nova solicitação).');
     if ((await getSetting<boolean>(c, 'financeiro.comprovante_obrigatorio', true)) && e.receipts === 0) throw new AppError('Anexe o comprovante antes de registrar o pagamento.');
-    await query(c, 'INSERT INTO expense_payments (expense_id, paid_on, amount, method, reference, paid_by) VALUES ($1,$2,$3,$4,$5,$6)',
-      [id, d.paidOn, centsToDb(d.amountCents), d.method, d.reference ?? null, ctx.principal.userId])
+    // Classificação da rubrica congelada no pagamento: alterar o plano de contas depois não muda o que já foi pago.
+    const cls = await classificationOf(c, (await queryOne<{ category_id: string }>(c, 'SELECT category_id FROM expenses WHERE id = $1', [id]))!.category_id);
+    await query(c, 'INSERT INTO expense_payments (expense_id, paid_on, amount, method, reference, paid_by, classification) VALUES ($1,$2,$3,$4,$5,$6,$7)',
+      [id, d.paidOn, centsToDb(d.amountCents), d.method, d.reference ?? null, ctx.principal.userId, cls ? JSON.stringify(cls) : null])
       .catch((err: { code?: string }) => { if (err.code === '23505') throw new ConflictError('Pagamento já registrado.'); throw err; });
     await query(c, "UPDATE expenses SET status='PAGA', updated_at=now() WHERE id=$1", [id]);
     await event(c, ctx, id, 'PAGA', { data: d.paidOn, forma: d.method });

@@ -4,7 +4,7 @@ import type { Ctx } from '../../../src/server/context.ts';
 import {
   addFinanceAttachment, decideExpense, listFinanceCategories, registerPayment, requestExpense, saveCostCenter, saveSupplier,
 } from '../../../src/server/modules/finance.ts';
-import { buildMonthFile, getTemplate, listMonth, parseTemplate, setDefaultType, setExpenseData, uploadTemplate } from '../../../src/server/modules/asgard.ts';
+import { downloadExport, generateExport, getTemplate, previewMonth, setExportStatus, listMonth, parseTemplate, setDefaultType, setExpenseData, uploadTemplate } from '../../../src/server/modules/asgard.ts';
 import { cellTexts, excelDate, readZip, sheets } from '../../../src/server/xlsx.ts';
 import { verifyAuditChain } from '../../../src/server/audit.ts';
 import { todayLocal } from '../../../src/domain/time.ts';
@@ -60,7 +60,7 @@ describe('Asgard — despesas pagas no mês', () => {
     let rows = await listMonth(cOwner, month);
     expect(rows.map((r) => r.description).sort()).toEqual(['Conta de luz', 'Material de limpeza']);
     expect(rows.every((r) => r.type === null)).toBe(true);
-    await expect(buildMonthFile(cOwner, month)).rejects.toThrow(/sem tipo/);
+    await expect(generateExport(cOwner, month)).rejects.toThrow(/sem tipo/);
 
     await setDefaultType(cOwner, { target: 'categoria', id: catMat, asgardType: 'MATERIAL DE LIMPEZA' });
     await setDefaultType(cOwner, { target: 'categoria', id: catAlug, asgardType: 'DESPESAS DE FUNCIONAMENTO ' });
@@ -82,8 +82,18 @@ describe('Asgard — despesas pagas no mês', () => {
   });
 
   it('gera o modelo preenchido: datas, valores, textos, aba oculta e lista de validação preservadas', async () => {
-    const f = await buildMonthFile(cOwner, month);
-    expect(f).toMatchObject({ filename: `despesas-asgard-${month}.xls`, rows: 2 });
+    const g = await generateExport(cOwner, month);
+    expect(g.rows).toBe(2);
+    const x = await downloadExport(cOwner, g.id);
+    expect(x.filename).toBe(`despesas-asgard-${month}.xls`);
+    // Reexportação do mesmo mês: só com justificativa; fica registrada como nova versão.
+    await expect(generateExport(cOwner, month)).rejects.toThrow(/já foi exportado/);
+    const g2 = await generateExport(cOwner, month, 'Correção do nº do documento fiscal');
+    expect((await downloadExport(cOwner, g2.id)).filename).toBe(`despesas-asgard-${month}-v2.xls`);
+    expect((await previewMonth(cOwner, month)).previous).toHaveLength(2);
+    await setExportStatus(cOwner, g2.id, 'IMPORTADA');
+    await expect(setExportStatus(cOwner, g.id, 'COM_ERROS')).rejects.toThrow(/Descreva/);
+    const f = { bytes: x.content };
     const z = readZip(f.bytes);
     const tabs = sheets(z);
     expect(tabs.map((t) => [t.name, t.hidden])).toEqual([['Modelo Despesas', false], ['Configuracao', true]]);

@@ -13,6 +13,8 @@ import { Empty, PageHead, Stat } from '@/ui/Stat.tsx';
 import { ActionForm } from '@/ui/ActionForm.tsx';
 import { financeAdminAction, requestExpenseAction } from '../../actions/phase4b.ts';
 import { withGuard } from '@/server/web/guard.ts';
+import { PlanoDeContas } from './PlanoDeContas.tsx';
+import { CategorySelect } from '@/ui/CategorySelect.tsx';
 import { AsgardReport } from './Asgard.tsx';
 import { RecurringExpenses } from './Recorrentes.tsx';
 import { getPool } from '@/server/db.ts';
@@ -46,7 +48,7 @@ function ExpenseTable({ rows }: { rows: ExpenseRow[] }) {
   );
 }
 
-async function FinanceiroPage({ searchParams }: { searchParams: Promise<{ aba?: string; situacao?: string; mes?: string; centro?: string; q?: string; de?: string; ate?: string; ano?: string; sub?: string }> }) {
+async function FinanceiroPage({ searchParams }: { searchParams: Promise<{ aba?: string; situacao?: string; mes?: string; centro?: string; q?: string; de?: string; ate?: string; ano?: string; sub?: string; grupo?: string; pend?: string; rubrica?: string }> }) {
   const ctx = await requirePageCtx();
   const sp = await searchParams;
   const p = ctx.principal;
@@ -58,13 +60,14 @@ async function FinanceiroPage({ searchParams }: { searchParams: Promise<{ aba?: 
   if (!anyFin || (scope !== null && scope.length === 0)) {
     return <div className="stack"><PageHead title="Financeiro" /><div className="alert alert-warn">Nenhum acesso ao financeiro foi habilitado para você. Fale com a Oficial.</div></div>;
   }
+  const canPlan = full && (p.isOwner || has('financeiro.cadastros') || has('financeiro.plano_contas'));
   const TABS = {
     painel: 'Painel', pagar: 'Contas a pagar', nova: 'Solicitar despesa', contratos: 'Contratos', fornecedores: 'Fornecedores', orcamento: 'Orçamento',
-    receitas: 'Receitas', relatorios: 'Relatórios', cadastros: 'Centros e categorias',
+    receitas: 'Receitas', relatorios: 'Relatórios', plano: 'Plano de contas', cadastros: 'Centros e categorias',
   } as const;
   const visible: Record<keyof typeof TABS, boolean> = {
     painel: true, pagar: true, nova: has('financeiro.solicitar'), contratos: true, fornecedores: true, orcamento: has('financeiro.cadastros') || has('financeiro.ver'),
-    receitas: has('financeiro.receitas') && full, relatorios: true, cadastros: has('financeiro.cadastros') && full,
+    receitas: has('financeiro.receitas') && full, relatorios: true, plano: canPlan, cadastros: has('financeiro.cadastros') && full,
   };
   const tab = (sp.aba && sp.aba in TABS && visible[sp.aba as keyof typeof TABS] ? sp.aba : 'painel') as keyof typeof TABS;
   const today = todayLocal();
@@ -161,7 +164,7 @@ async function FinanceiroPage({ searchParams }: { searchParams: Promise<{ aba?: 
                 <div className="field" style={{ gridColumn: 'span 2' }}><label htmlFor="ex-d">Descrição</label><input id="ex-d" name="description" className="input" required minLength={3} /></div>
                 <div className="field"><label htmlFor="ex-v">Valor (R$)</label><input id="ex-v" name="amount" className="input" inputMode="decimal" placeholder="0,00" required /></div>
                 <div className="field"><label htmlFor="ex-cc">Centro de custo</label><select id="ex-cc" name="costCenterId" className="input" required>{ccs.filter((c) => c.active).map((c) => <option key={c.id} value={c.id}>{c.code} — {c.name}</option>)}</select></div>
-                <div className="field"><label htmlFor="ex-c">Categoria</label><select id="ex-c" name="categoryId" className="input" required>{expenseCats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
+                <CategorySelect id="ex-c" categories={expenseCats} />
                 <div className="field"><label htmlFor="ex-s">Fornecedor</label><select id="ex-s" name="supplierId" className="input"><option value="">—</option>{suppliers.filter((s) => s.active).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
                 <div className="field"><label htmlFor="ex-p">Projeto (opcional)</label><select id="ex-p" name="projectId" className="input"><option value="">—</option>{projects.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
                 <div className="field"><label htmlFor="ex-m">Competência</label><input id="ex-m" name="competence" type="month" className="input" defaultValue={month} required /></div>
@@ -206,7 +209,7 @@ async function FinanceiroPage({ searchParams }: { searchParams: Promise<{ aba?: 
                       <div className="field"><label>Fornecedor<select name="supplierId" className="input" required>{suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label></div>
                       <div className="field"><label>Objeto<input name="object" className="input" required minLength={3} /></label></div>
                       <div className="field"><label>Centro de custo<select name="costCenterId" className="input" required>{ccs.filter((c) => c.active).map((c) => <option key={c.id} value={c.id}>{c.code} — {c.name}</option>)}</select></label></div>
-                      <div className="field"><label>Categoria<select name="categoryId" className="input" required>{expenseCats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label></div>
+                      <CategorySelect id="kc-c" categories={expenseCats} />
                       <div className="field"><label>Início<input name="startDate" type="date" className="input" required /></label></div>
                       <div className="field"><label>Término<input name="endDate" type="date" className="input" /></label></div>
                       <div className="field"><label>Valor mensal (R$)<input name="monthly" className="input" inputMode="decimal" /></label></div>
@@ -273,7 +276,7 @@ async function FinanceiroPage({ searchParams }: { searchParams: Promise<{ aba?: 
                   <input type="hidden" name="op" value="orcamento" /><input type="hidden" name="year" value={year} />
                   <div className="form-grid">
                     <div className="field"><label>Centro de custo<select name="costCenterId" className="input">{ccs.filter((c) => c.active).map((c) => <option key={c.id} value={c.id}>{c.code} — {c.name}</option>)}</select></label></div>
-                    <div className="field"><label>Categoria<select name="categoryId" className="input">{expenseCats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label></div>
+                    <CategorySelect id="bl-c" categories={expenseCats} />
                     <div className="field"><label>Valor mensal (R$)<input name="amount" className="input" inputMode="decimal" required /></label></div>
                     <div className="field"><label>Aplicar a<select name="scope" className="input"><option value="ano">Todos os meses de {year}</option><option value="mes">Somente o mês</option></select></label></div>
                     <div className="field"><label>Mês (se "somente o mês")<input name="month" type="number" min={1} max={12} className="input" defaultValue={Number(today.slice(5, 7))} /></label></div>
@@ -317,7 +320,7 @@ async function FinanceiroPage({ searchParams }: { searchParams: Promise<{ aba?: 
         const subNav = canAsgard ? (
           <nav className="tabs">
             <Link href="/financeiro?aba=relatorios" aria-current={sub === 'resumo' ? 'page' : undefined}>Resumo</Link>
-            <Link href="/financeiro?aba=relatorios&sub=asgard" aria-current={sub === 'asgard' ? 'page' : undefined}>Gerar relatório XLS Asgard</Link>
+            <Link href="/financeiro?aba=relatorios&sub=asgard" aria-current={sub === 'asgard' ? 'page' : undefined}>Planilha de despesas — Asgard</Link>
           </nav>
         ) : null;
         if (sub === 'asgard') {
@@ -357,6 +360,8 @@ async function FinanceiroPage({ searchParams }: { searchParams: Promise<{ aba?: 
           </div>
         );
       })() : null}
+
+      {tab === 'plano' ? <PlanoDeContas ctx={ctx} sp={sp} /> : null}
 
       {tab === 'cadastros' ? await (async () => {
         const dir = await directory(ctx);

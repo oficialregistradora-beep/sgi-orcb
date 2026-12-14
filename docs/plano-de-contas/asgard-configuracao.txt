@@ -1,0 +1,289 @@
+Categoria
+Despesas canceladas ou Modifivadas
+Adicional de sobreaviso
+Salários
+Gratificações salariais
+Adicionais trabalhistas
+13º salário
+Férias
+Terço constitucional de férias
+Verbas rescisórias
+Aviso-prévio indenizado
+FGTS
+INSS patronal
+Vale-transporte
+Vale-alimentação
+Vale-refeição
+Plano odontológico dos empregados
+Seguro de vida dos empregados
+Exames admissionais
+Não Dedutível - CANCELADAS OU ALTERADAS
+Comissões salariais
+Multa rescisória do FGTS
+01 - PESSOAL E ENCARGOS
+Horas extras
+Plano de saúde dos empregados
+Exames demissionais
+Exames periódicos
+Medicina ocupacional
+Segurança do trabalho
+Equipamentos de proteção individual
+Uniformes profissionais
+Recrutamento e seleção
+Serviços de gestão de pessoas
+Sistema de controle de ponto
+Bolsa-auxílio de estagiários
+Seguro obrigatório de estagiários
+02 - IMÓVEL E INSTALAÇÕES
+Aluguel da serventia
+Aluguel de garagem institucional
+Aluguel de imóvel para guarda de acervo
+Condomínio
+IPTU
+Seguro contra incêndio
+Gás
+Dedetização
+Manutenção predial
+Manutenção de elevadores
+Pintura de manutenção
+Manutenção de extintores
+03 - MATERIAIS DE CONSUMO
+Papelaria
+Papel para impressão
+Materiais para arquivamento
+Materiais para encadernação
+Material de limpeza
+Água mineral
+Sistema de automação registral — ASGARD
+Google Workspace
+Licenças periódicas de software
+Assinatura eletrônica
+Manutenção de computadores
+Manutenção de impressoras
+Manutenção de scanners
+Hospedagem de site
+Manutenção de site institucional
+Armazenamento em nuvem
+Firewall — licença periódica
+Testes de vulnerabilidade
+Serviços de recuperação de dados
+Reforma estrutural
+Construção de dependências
+Infraestrutura lógica permanente
+Projeto arquitetônico para reforma
+Projeto de interiores
+06 - SERVIÇOS DE TERCEIROS
+Assessoria fiscal e tributária
+Assessoria jurídica institucional
+Consultoria em LGPD
+Encarregado de proteção de dados
+Consultoria em gestão administrativa
+Auditoria financeira
+Serviços técnicos de acessibilidade
+Serviços terceirizados de vigilância
+Serviços de tradução institucional
+Digitalização de documentos
+Tratamento de acervo
+Higienização de acervo
+Transporte contratado de acervo
+08 - SEGURANÇA PATRIMONIAL
+Segurança privada
+Manutenção de câmeras
+Seguro de responsabilidade civil profissional
+09 - CAPACITAÇÃO E QUALIDADE
+Taxa de coleta de lixo
+Seguro patrimonial
+Energia elétrica
+Manutenção hidráulica
+Serviços de chaveiro
+Locação de mobiliário
+Etiquetas
+Suprimentos consumíveis de informática
+Material gráfico institucional
+Material de higiene
+Materiais de conservação de livros
+Ferramentas de inteligência artificial
+Certificados digitais
+Serviços de informática
+Telefonia fixa
+Serviços de backup
+Antivírus
+Segurança cibernética
+Outsourcing de impressão
+Instalação de divisórias permanentes
+Infraestrutura elétrica permanente
+Infraestrutura hidráulica permanente
+Instalação de infraestrutura de climatização
+Consultoria trabalhista
+Auditoria de segurança
+07 - GESTÃO E PRESERVAÇÃO DO ACERVO
+Digitalização de livros
+Restauração de livros
+Monitoramento de alarmes
+Monitoramento de câmeras
+Manutenção de alarmes
+Treinamento de empregados
+Livros técnicos profissionais
+Assinaturas de periódicos jurídicos
+Auditoria ISO
+Design gráfico institucional
+Material informativo ao usuário
+Serviços de sinalização de acessibilidade
+Tarifas de transferências institucionais
+Diligências próprias — serviços contratados
+Correios — despesas administrativas
+Taxas de funcionamento próprias
+Taxas de fiscalização próprias
+Taxas do Corpo de Bombeiros
+Mensalidade IRTDPJ
+Premiações não salariais
+Decoração natalina consumível
+Repasse de Correios
+Repasse à CRC — valores de terceiros
+Repasse a outras serventias
+Encargos de intermediação financeira — art. 244, VI
+17 - EMOLUMENTOS DIFERIDOS DE ANTIGOS RESPONSÁVEIS
+FRJ vinculado aos valores do antigo delegatário
+Contribuição sindical retida
+Água e esgoto
+Reparos em portas e janelas
+Locação de equipamentos
+Pastas e classificadores
+Material descartável
+Sistema financeiro — Officer
+Suporte técnico
+Registro de domínio
+Monitoramento de infraestrutura
+Ampliação das instalações
+Honorários contábeis
+Consultoria de segurança da informação
+Serviços terceirizados de limpeza
+Conservação de documentos
+Descarte seguro de documentos
+Manutenção de controle de acesso
+Treinamento em atendimento
+10 - COMUNICAÇÃO INSTITUCIONAL
+Sistema de gerenciamento de filas
+Juros de financiamento institucional
+Serviços de mensageria
+13 - TRIBUTOS E OBRIGAÇÕES LEGAIS PRÓPRIAS
+Contribuições compulsórias próprias
+Confraternização institucional
+Serviços de paisagismo institucional
+Repasse às centrais eletrônicas
+Taxas de cartão abrangidas pelo art. 244, VI
+Repasse de fundos compulsórios de terceiros
+18 - RETENÇÕES TRABALHISTAS
+Devolução de depósito prévio
+20 - MOVIMENTAÇÕES FINANCEIRAS
+Amortização do principal de empréstimo
+Serviços de limpeza
+Manutenção de ar-condicionado
+Material de expediente
+Envelopes
+Material de copa consumível
+04 - TECNOLOGIA DA INFORMAÇÃO
+Manutenção de servidores
+Telefonia móvel institucional
+05 - OBRAS, REFORMAS E INFRAESTRUTURA
+Projeto de engenharia para obra
+Instalação de infraestrutura de segurança
+Consultoria técnica registral
+Serviços de engenharia — manutenção
+Encadernação de livros
+Guarda terceirizada de documentos
+Locação de equipamentos de segurança
+Treinamento em LGPD
+Inscrição no PQTA
+Hospedagem para capacitação profissional
+Serviços de comunicação com usuários
+Tarifas bancárias administrativas
+Transporte contratado de documentos
+Estacionamento em diligências institucionais
+14 - OUTRAS DESPESAS INSTITUCIONAIS
+Despesas de eventos institucionais
+Repasse de postagens de interesse do usuário
+Outros repasses de terceiros
+Recolhimento de FACE arrecadada
+INSS retido dos empregados
+19 - DEVOLUÇÕES E RESTITUIÇÕES
+Transferência entre contas institucionais
+Manutenção elétrica
+Toner e cartuchos
+Café e insumos de copa
+Internet
+Locação de equipamentos de informática
+Adequações estruturais de acessibilidade
+Auditoria de processos
+Indexação de documentos
+Cursos técnicos registrais
+Certificação ISO
+Tarifa de emissão de boletos própria
+Combustível de uso institucional
+Mensalidade ARPEN
+Repasse de publicação de edital
+ISSQN por substituição tributária
+Consignados descontados dos empregados
+Aplicação financeira de recursos próprios
+Treinamento em segurança da informação
+Inscrição em congressos profissionais
+Inscrição em seminários profissionais
+Assinaturas de bases jurídicas
+Consultoria PQTA
+Auditoria PQTA
+Consultoria ISO
+Deslocamento para capacitação profissional
+Comunicação institucional
+Desenvolvimento de identidade visual
+Impressão de cartilhas e orientações
+Sistema de avaliação de atendimento
+11 - DESPESAS BANCÁRIAS
+Tarifa de manutenção de conta institucional
+Locação de equipamento de pagamento
+Encargos financeiros próprios
+12 - DILIGÊNCIAS E DESPESAS POSTAIS PRÓPRIAS
+Postagens institucionais
+Publicações de responsabilidade da serventia
+Deslocamentos institucionais próprios
+Pedágios em deslocamentos institucionais
+ISSQN próprio suportado pela serventia
+Taxas de licenciamento institucional
+Taxas de vistoria institucional
+Emolumentos pagos a terceiros pela serventia
+Mensalidade ANOREG
+Mensalidade IRIB
+Contribuições associativas facultativas
+Presentes institucionais aos empregados
+Brindes institucionais
+Serviços de decoração institucional
+15 - REPASSES DE TERCEIROS
+Repasse ao juiz de paz
+Repasse de diligências custeadas pelo usuário
+Repasse ao ONR — valores de terceiros
+Repasse ao ON-RTDPJ — valores de terceiros
+Repasse de certidões de outras serventias
+Encargos de parcelamento — art. 244, VI
+16 - REPASSES LEGAIS E TRIBUTOS DE TERCEIROS
+Recolhimento de FRJ arrecadado
+Repasse de tributos retidos de terceiros
+Emolumentos diferidos devidos ao antigo delegatário
+ISS vinculado aos valores do antigo delegatário
+IRRF retido dos empregados
+Pensão alimentícia retida em folha
+Coparticipação de plano de saúde dos empregados
+Devolução de saldo remanescente
+Estorno de recebimento indevido
+Restituição de FRJ
+Restituição de valores de terceiros
+Transferência de caixa para banco
+Suprimento de caixa
+Caução locatícia restituível
+Adiantamento a fornecedor
+Liquidação de fatura de cartão já escriturada
+Devolução de pagamento em duplicidade
+Restituição de emolumentos
+Adiantamento salarial
+21 - FUNDOS OBRIGATÓRIOS DE IMPLEMENTAÇÃO E CUSTEIO DOS REGISTROS ELETRÔNICOS
+FIC-SREI — ONR
+FIC-RTDPJ — ON-RTDPJ
+FIC-RCPN — ON-RCPN
