@@ -3,11 +3,12 @@ import { getPool, query, queryOne } from '../../../src/server/db.ts';
 import type { Ctx } from '../../../src/server/context.ts';
 import {
   addEntry, approveMonth, cashFlowReport, closeSession, confirmSession, dreReport, getSession, hasCashAccess, listRegisters, markDivergence, monthView, openSession,
-  canCashTab, pendingClose, pendingConference, reopenSession, reverseEntry, saveRegister, yearView,
+  canCashTab, myOpenPreviousDays, pendingClose, pendingConference, reopenSession, reverseEntry, saveRegister, yearView,
 } from '../../../src/server/modules/cash.ts';
 import { getStatement, importStatement, matchLine, parseCsv, parseOfx } from '../../../src/server/modules/cashReconcile.ts';
 import { changeBreakdown, checkEntry } from '../../../src/domain/cash.ts';
 import { verifyAuditChain } from '../../../src/server/audit.ts';
+import { invalidateSettingsCache } from '../../../src/server/settings.ts';
 import { addDays, todayLocal } from '../../../src/domain/time.ts';
 import { closePool, ctxFor, ids, makePerson, resetDatabase } from '../../helpers.ts';
 
@@ -95,7 +96,7 @@ describe('Dia de caixa', () => {
     await expect(addEntry(cLarissa, day, { kind: 'SANGRIA', method: 'DINHEIRO', amountCents: 1000 })).rejects.toThrow(/sangria/i);
     await expect(closeSession(cLarissa, day, { countedCents: 15347 })).rejects.toThrow(/fechar o caixa/);
     expect((await getSession(cLarissa, day)).can).toMatchObject({ add: true, sangria: false, close: false });
-    expect((await getSession(cBarbara, day)).can).toMatchObject({ add: false, sangria: true, close: true });
+    expect((await getSession(cBarbara, day)).can).toMatchObject({ add: true, sangria: true, close: true }); // quem fecha também corrige
     expect((await pendingClose(cBarbara)).map((d) => d.id)).toEqual([day]);
     expect(await pendingClose(cLarissa)).toEqual([]);
     const r = await closeSession(cBarbara, day, { countedCents: 15300, sentToDepositCents: 5000 });
@@ -231,5 +232,48 @@ describe('Conciliação', () => {
     const next = await openSession(cLarissa, cxLarissa);
     expect((await getSession(cLarissa, next)).session.opening_float).toBe('103.47'); // 153,47 contados − 50,00 ao depósito
     expect((await verifyAuditChain(getPool())).ok).toBe(true);
+  });
+});
+
+describe('Correção pela atendente até 08:40 do dia útil seguinte (depois, só quem fecha)', () => {
+  it('prazo vencido: atendente vê, mas não estorna nem lança; Bárbara corrige no próprio dia', async () => {
+    const reg = await saveRegister(cOwner, { code: 'BIA', name: 'Caixa Bianca', sectorId: I.sectors.ATD, shared: false, defaultFloatCents: 0, operatorIds: [cBianca.principal.userId] });
+    const d = await openSession(cBianca, reg);
+    const { id } = await addEntry(cBianca, d, { kind: 'ENTRADA', method: 'PIX', protocol: '7001', amountCents: 10000 });
+    // Hoje: a atendente corrige no próprio dia (o estorno entra no mesmo dia).
+    const est = await reverseEntry(cBianca, id, 'Valor errado');
+    expect((await queryOne<{ session_id: string }>(getPool(), 'SELECT session_id FROM cash_entries WHERE id = $1', [est]))!.session_id).toBe(d);
+    const { id: id2 } = await addEntry(cBianca, d, { kind: 'ENTRADA', method: 'PIX', protocol: '7001', amountCents: 12000 });
+    expect((await getSession(cBianca, d)).correctionUntil).toMatch(/às 08:40/);
+    // Dia antigo (prazo vencido): só leitura para a atendente.
+    await query(getPool(), 'UPDATE cash_sessions SET work_date = $2 WHERE id = $1', [d, addDays(today, -20)]);
+    const v = await getSession(cBianca, d);
+    expect(v.can).toMatchObject({ add: false, correctionClosed: true });
+    expect(v.entries.map((e) => e.protocol)).toEqual(['7001', '7001', '7001']);
+    await expect(reverseEntry(cBianca, id2, 'Tentativa fora do prazo')).rejects.toThrow(/prazo para corrigir este dia terminou/);
+    await expect(addEntry(cBianca, d, { kind: 'ENTRADA', method: 'PIX', protocol: '7002', amountCents: 100 })).rejects.toThrow(/prazo/);
+    expect((await getSession(cBarbara, d)).can.add).toBe(true);
+    const est2 = await reverseEntry(cBarbara, id2, 'Correção pela Bárbara');
+    expect((await queryOne<{ session_id: string; operator_id: string }>(getPool(), 'SELECT session_id, operator_id FROM cash_entries WHERE id = $1', [est2]))!)
+      .toEqual({ session_id: d, operator_id: cBarbara.principal.userId });
+    await addEntry(cBarbara, d, { kind: 'ENTRADA', method: 'PIX', protocol: '7001', amountCents: 11000 });
+    expect((await myOpenPreviousDays(cBianca)).find((x) => x.id === d)).toMatchObject({ open: false });
+  });
+
+  it('dentro do prazo no dia útil seguinte, a atendente ainda corrige o dia anterior', async () => {
+    const yesterdayBiz = (() => { let x = addDays(today, -1); while ([0, 6].includes(new Date(`${x}T12:00:00Z`).getUTCDay())) x = addDays(x, -1); return x; })();
+    const wd = new Date(`${today}T12:00:00Z`).getUTCDay();
+    const holiday = await queryOne(getPool(), 'SELECT 1 FROM holidays WHERE is_day_off AND date = $1', [today]);
+    if (wd === 0 || wd === 6 || holiday) return; // hoje não é dia útil: o cenário não se aplica
+    await query(getPool(), "UPDATE settings SET value = '1439' WHERE key = 'caixa.correcao_ate_minutos'");
+    invalidateSettingsCache();
+    const reg = await saveRegister(cOwner, { code: 'BIA2', name: 'Caixa Bianca 2', sectorId: I.sectors.ATD, shared: false, defaultFloatCents: 0, operatorIds: [cBianca.principal.userId] });
+    const d = await openSession(cBianca, reg);
+    const { id } = await addEntry(cBianca, d, { kind: 'ENTRADA', method: 'PIX', protocol: '7101', amountCents: 5000 });
+    await query(getPool(), 'UPDATE cash_sessions SET work_date = $2 WHERE id = $1', [d, yesterdayBiz]);
+    expect((await getSession(cBianca, d)).can.add).toBe(true);
+    await reverseEntry(cBianca, id, 'Corrigindo na manhã seguinte');
+    await query(getPool(), "UPDATE settings SET value = '520' WHERE key = 'caixa.correcao_ate_minutos'");
+    invalidateSettingsCache();
   });
 });

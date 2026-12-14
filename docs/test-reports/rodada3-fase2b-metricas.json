@@ -1,17 +1,17 @@
 {
-  "executadoEm": "2026-11-26T14:47:04.113Z",
+  "executadoEm": "2026-12-14T14:54:32.463Z",
   "periodo": {
-    "de": "2026-05-27",
-    "ate": "2026-11-25"
+    "de": "2026-06-14",
+    "ate": "2026-12-13"
   },
   "metricas": {
-    "plantoes": 56,
+    "plantoes": 57,
     "chamados_sem_comparecimento": 20,
     "chamados_com_comparecimento": 40,
-    "minutos_sobreaviso": 30501,
+    "minutos_sobreaviso": 31101,
     "minutos_efetivo_banco": 2509,
     "minutos_efetivo_pagamento": 652,
-    "ferias_simuladas_aceitas": 7,
-    "ferias_simuladas_recusadas": 47
+    "ferias_simuladas_aceitas": 4,
+    "ferias_simuladas_recusadas": 95
   }
 }

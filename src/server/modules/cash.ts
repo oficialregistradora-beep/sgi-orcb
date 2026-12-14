@@ -5,7 +5,8 @@ import { can, requireStepUp } from '../authz.ts';
 import { audit } from '../audit.ts';
 import { AppError, ConflictError, ForbiddenError, NotFoundError } from '../errors.ts';
 import { centsToDb, formatCents, toCents } from '../../domain/money.ts';
-import { addDays, addMonths, todayLocal } from '../../domain/time.ts';
+import { addDays, addMonths, formatHHMM, localToInstant, todayLocal, weekdayOf } from '../../domain/time.ts';
+import { getNumberSetting } from '../settings.ts';
 import {
   CASH_KIND_LABEL, checkEntry, dre, summarizeDay, type CashKind, type CashMethod, type DaySummary, type EntryLike,
 } from '../../domain/cash.ts';
@@ -191,10 +192,15 @@ export async function getSession(ctx: Ctx, sessionId: string) {
   const conferente = canConfer(ctx.principal);
   const closer = canCloseCash(ctx.principal);
   const ownLines = entries.some((e) => e.operator_id === ctx.principal.userId && e.kind !== 'SANGRIA');
+  const inWindow = await operatorWindowOpen(db, s.work_date);
+  const deadline = s.work_date < todayLocal() || s.work_date === todayLocal() ? await correctionDeadline(db, s.work_date) : null;
+  const add = s.status === 'ABERTO' && (closer || (operator && (ctx.principal.isOwner || can(ctx.principal, 'caixa.frente')) && inWindow));
   return {
-    session: s, entries, summary: summarize(s, entries),
+    session: s, entries, summary: summarize(s, entries), correctionUntil: deadline?.label ?? null,
     can: {
-      add: s.status === 'ABERTO' && operator && (ctx.principal.isOwner || can(ctx.principal, 'caixa.frente')) && s.work_date === todayLocal(),
+      add,
+      /** Atendente fora do prazo: vê o dia, mas a correção cabe a quem fecha o caixa. */
+      correctionClosed: s.status === 'ABERTO' && operator && !closer && !inWindow,
       sangria: s.status === 'ABERTO' && closer,
       close: s.status === 'ABERTO' && closer,
       diverge: s.status === 'FECHADO' && conferente,
@@ -221,6 +227,33 @@ const entrySchema = z.object({
   reference: z.string().trim().max(120).optional(),
 });
 
+/** Dia útil seguinte ao do caixa (pula sábado, domingo e feriados com folga). */
+async function nextBusinessDay(db: Db, date: string): Promise<string> {
+  let d = addDays(date, 1);
+  for (let i = 0; i < 15; i++) {
+    const wd = weekdayOf(d);
+    const holiday = await queryOne(db, 'SELECT 1 FROM holidays WHERE is_day_off AND date = $1', [d]);
+    if (wd !== 0 && wd !== 6 && !holiday) return d;
+    d = addDays(d, 1);
+  }
+  return d;
+}
+
+/** Até quando a atendente corrige os lançamentos do dia: dia útil seguinte, no horário-limite (padrão 08:40). */
+export async function correctionDeadline(db: Db, workDate: string): Promise<{ at: Date; label: string }> {
+  const minutes = await getNumberSetting(db, 'caixa.correcao_ate_minutos', 520);
+  const day = await nextBusinessDay(db, workDate);
+  const hhmm = formatHHMM(minutes);
+  return { at: localToInstant(day, hhmm), label: `${day.split('-').reverse().join('/')} às ${hhmm}` };
+}
+
+/** A operadora ainda pode lançar/corrigir neste dia? (hoje, ou dia anterior até o horário-limite do dia útil seguinte). */
+async function operatorWindowOpen(db: Db, workDate: string, now = new Date()): Promise<boolean> {
+  if (workDate === todayLocal(now)) return true;
+  if (workDate > todayLocal(now)) return false;
+  return now < (await correctionDeadline(db, workDate)).at;
+}
+
 async function lockOpenSession(c: Db, ctx: Ctx, sessionId: string, sangria = false): Promise<{ id: string; register_id: string; register_code: string; work_date: string }> {
   const s = await queryOne<{ id: string; register_id: string; register_code: string; work_date: string; status: string }>(c,
     'SELECT s.id, s.register_id, r.code AS register_code, s.work_date, s.status FROM cash_sessions s JOIN cash_registers r ON r.id = s.register_id WHERE s.id = $1 FOR UPDATE OF s', [sessionId]);
@@ -231,8 +264,13 @@ async function lockOpenSession(c: Db, ctx: Ctx, sessionId: string, sangria = fal
     if (!canCloseCash(ctx.principal)) throw new ForbiddenError('A sangria é feita por quem fecha o caixa.');
     return s;
   }
+  // Quem fecha o caixa (Bárbara) corrige qualquer dia ainda aberto: estorno e lançamento correto.
+  if (canCloseCash(ctx.principal)) return s;
   await assertOperate(c, ctx, s.register_id);
-  if (s.work_date !== todayLocal()) throw new AppError('Lançamentos só no dia do caixa. Este dia aguarda o fechamento; abra o caixa de hoje.');
+  if (!(await operatorWindowOpen(c, s.work_date))) {
+    const dl = await correctionDeadline(c, s.work_date);
+    throw new AppError(`O prazo para corrigir este dia terminou em ${dl.label}. A correção agora é feita por quem fecha o caixa.`);
+  }
   return s;
 }
 
@@ -256,7 +294,7 @@ export async function addEntry(ctx: Ctx, sessionId: string, input: z.input<typeo
   });
 }
 
-/** Estorno: lançado no dia aberto de hoje do mesmo caixa, anulando o original (que nunca é apagado). */
+/** Estorno: lançado no mesmo dia do original (se aberto), anulando-o (o original nunca é apagado). Atendente: até o prazo; depois, quem fecha. */
 export async function reverseEntry(ctx: Ctx, entryId: string, reason: string): Promise<string> {
   z.uuid().parse(entryId);
   if (reason.trim().length < 3) throw new AppError('Informe o motivo do estorno.');
@@ -266,9 +304,11 @@ export async function reverseEntry(ctx: Ctx, entryId: string, reason: string): P
     if (!o) throw new NotFoundError('Lançamento não encontrado.');
     if (o.kind === 'ESTORNO') throw new AppError('Um estorno não pode ser estornado.');
     if (await queryOne(c, 'SELECT 1 FROM cash_entries WHERE reverses_entry_id = $1', [entryId])) throw new AppError('Este lançamento já foi estornado.');
-    const today = await queryOne<{ id: string }>(c, "SELECT id FROM cash_sessions WHERE register_id = $1 AND work_date = $2 AND status = 'ABERTO'", [o.register_id, todayLocal()]);
-    if (!today) throw new AppError('Abra o caixa de hoje para lançar o estorno.');
-    const s = await lockOpenSession(c, ctx, today.id);
+    // O estorno entra no mesmo dia do lançamento, se ainda aberto (correção do dia); senão, no caixa aberto de hoje.
+    const origin = await queryOne<{ id: string }>(c, "SELECT s.id FROM cash_entries e JOIN cash_sessions s ON s.id = e.session_id WHERE e.id = $1 AND s.status = 'ABERTO'", [entryId]);
+    const target = origin ?? await queryOne<{ id: string }>(c, "SELECT id FROM cash_sessions WHERE register_id = $1 AND work_date = $2 AND status = 'ABERTO'", [o.register_id, todayLocal()]);
+    if (!target) throw new AppError('O dia deste lançamento já foi fechado: peça a reabertura a quem confere o caixa.');
+    const s = await lockOpenSession(c, ctx, target.id);
     const r = (await queryOne<{ id: string }>(c,
       `INSERT INTO cash_entries (session_id, kind, method, protocol, payee, amount, change_given, description, reverses_entry_id, operator_id)
        VALUES ($1,'ESTORNO',$2,$3,$4,$5,0,$6,$7,$8) RETURNING id`,
@@ -380,6 +420,21 @@ export async function approveMonth(ctx: Ctx, registerId: string, month: string, 
       .catch((e: { code?: string }) => { if (e.code === '23505') throw new ConflictError('Este mês já foi aprovado.'); throw e; });
     await audit(c, ctx, { action: 'CAIXA_MES_APROVADO', entityType: 'cash_register', entityId: registerId, summary: `Caixa ${r.code}: aprovação final de ${m} (${st.total} dia(s))` });
   });
+}
+
+/** Dias anteriores ainda abertos dos caixas que a pessoa opera, com o prazo de correção (para a atendente conferir e corrigir). */
+export async function myOpenPreviousDays(ctx: Ctx) {
+  const db = getPool();
+  const rows = await query<{ id: string; register_name: string; work_date: string }>(db,
+    `SELECT s.id, r.name AS register_name, s.work_date FROM cash_sessions s JOIN cash_registers r ON r.id = s.register_id
+      JOIN cash_register_operators o ON o.register_id = r.id AND o.user_id = $1
+      WHERE s.status = 'ABERTO' AND s.work_date < $2 ORDER BY s.work_date DESC LIMIT 10`, [ctx.principal.userId, todayLocal()]);
+  const out = [];
+  for (const r of rows) {
+    const dl = await correctionDeadline(db, r.work_date);
+    out.push({ ...r, until: dl.label, open: new Date() < dl.at });
+  }
+  return out;
 }
 
 /** Dias ainda abertos (de hoje ou anteriores), para quem faz a sangria e o fechamento. */

@@ -3,7 +3,7 @@ import { requirePageCtx } from '@/server/web/session.ts';
 import { withGuard } from '@/server/web/guard.ts';
 import type { Ctx } from '@/server/context.ts';
 import {
-  canCashTab, canCloseCash, canConfer, canManageCash, cashFlowReport, dreReport, findSession, getSession, listRegisters, monthView, pendingClose, pendingConference, yearView,
+  canCashTab, canCloseCash, canConfer, canManageCash, cashFlowReport, dreReport, findSession, getSession, listRegisters, monthView, myOpenPreviousDays, pendingClose, pendingConference, yearView,
 } from '@/server/modules/cash.ts';
 import { getStatement, listStatements, SOURCE_LABEL, type Source } from '@/server/modules/cashReconcile.ts';
 import { listSectors } from '@/server/modules/admin.ts';
@@ -50,6 +50,12 @@ async function DayDetail({ ctx, sessionId }: { ctx: Ctx; sessionId: string }) {
           ) : null}
         </div>
       </div>
+
+      {v.can.correctionClosed ? (
+        <div className="alert alert-warn small"><div>O prazo da atendente para corrigir este dia terminou ({v.correctionUntil}). Para estorno ou novo lançamento, fale com quem fecha o caixa (Bárbara).</div></div>
+      ) : s.status === 'ABERTO' && v.correctionUntil && v.can.add ? (
+        <p className="small muted">Correções deste dia (estorno e novo lançamento) pela atendente: até {v.correctionUntil}. Depois, somente quem fecha o caixa.</p>
+      ) : null}
 
       {v.can.add ? (
         <div className="card"><div className="card-head"><h2>Novo lançamento</h2><p>Uma linha por pagamento e por forma de pagamento (pagamento misto = duas linhas). Nada é apagado: erro se corrige com estorno.</p></div>
@@ -190,8 +196,16 @@ async function CaixaPage({ searchParams }: { searchParams: Promise<SP> }) {
         const sid = await findSession(ctx, reg.id, today);
         const toClose = await pendingClose(ctx);
         const operates = p.isOwner || reg.operators.some((o) => o.id === p.userId);
+        const previous = await myOpenPreviousDays(ctx);
         return (
           <div className="stack">
+            {previous.length ? (
+              <div className="card"><div className="card-head"><h2>Meus dias anteriores ainda abertos</h2><p>Confira os lançamentos. A correção (estorno e novo lançamento) pode ser feita até o horário indicado; depois, só quem fecha o caixa.</p></div>
+                <div className="card-body flush table-wrap" tabIndex={0}><table className="table"><thead><tr><th>Dia</th><th>Caixa</th><th>Correção pela atendente</th><th></th></tr></thead>
+                  <tbody>{previous.map((d) => <tr key={d.id}><td>{fmtDate(d.work_date)}</td><td>{d.register_name}</td>
+                    <td>{d.open ? <span className="tag tag-warn">até {d.until}</span> : <span className="tag">encerrada ({d.until})</span>}</td>
+                    <td><Link className="btn btn-sm" href={`/caixa?dia=${d.id}`}>Ver lançamentos</Link></td></tr>)}</tbody></table></div></div>
+            ) : null}
             {toClose.length ? (
               <div className="card"><div className="card-head"><h2>Dias aguardando sangria e fechamento</h2><p>Pode ser feito na manhã do dia útil seguinte.</p></div>
                 <div className="card-body flush table-wrap" tabIndex={0}><table className="table"><thead><tr><th>Dia</th><th>Caixa</th><th>Aberto por</th><th></th></tr></thead>

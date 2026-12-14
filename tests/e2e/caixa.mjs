@@ -34,6 +34,7 @@ try {
   await gabi.click('button:has-text("Abrir caixa")');
   await gabi.waitForSelector('h2:has-text("Novo lançamento")', { timeout: 15000 });
   check('Caixa aberto com fundo de troco', await gabi.locator('text=R$ 100,00').first().isVisible());
+  check('Atendente vê o prazo de correção (até 08:40 do dia útil seguinte)', await gabi.locator('text=às 08:40').first().isVisible());
 
   await gabi.fill('#ce-p', '1001');
   await gabi.fill('#ce-a', '158,47');

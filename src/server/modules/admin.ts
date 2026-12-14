@@ -599,6 +599,7 @@ const NUMERIC_LIMITS: Record<string, [number, number]> = {
   'plantao.sobreaviso_divisor': [1, 10],
   'plantao.adicional_efetivo_percentual': [0, 200],
   'ferias.aviso_minimo_dias': [0, 60],
+  'caixa.correcao_ate_minutos': [0, 1439],
 };
 
 /** Parâmetros booleanos editáveis (ex.: exigência de aprovação por tipo de documento). */

@@ -474,7 +474,9 @@ Para liberar algo a **uma pessoa só**, crie um perfil novo na Matriz (ex.: "Cai
    - **Saída — devolução:** devolução ao cliente. Pede o protocolo.
    - **Suprimento** (reforço de troco): sempre em dinheiro. A **sangria** não aparece para as caixas (ver item 4).
    - **Comprovante / NSU** e **observação** são opcionais: nada exige comprovante; quem controla é a conferência.
-3. **Nada se apaga.** Lançou errado? Na linha, **Estornar** com o motivo: o estorno entra no caixa de hoje e anula o original.
+3. **Nada se apaga.** Lançou errado? Na linha, **Estornar** com o motivo e, em seguida, faça o **lançamento correto**. O estorno entra no mesmo dia do lançamento errado e o anula.
+   - **Prazo da atendente:** ela vê e corrige os lançamentos do dia até as **08:40 do dia útil seguinte** (sexta → segunda; feriados são pulados), enquanto o dia não for fechado. Na Frente de caixa aparece o quadro **"Meus dias anteriores ainda abertos"**, com o prazo de cada dia e o botão **Ver lançamentos**.
+   - **Depois do prazo**, o dia continua visível para a atendente, mas a correção (estorno e lançamento correto) é feita **somente por quem fecha o caixa** (Bárbara). O horário-limite pode ser ajustado pela Oficial em *Configurações → Parâmetros* (`caixa.correcao_ate_minutos`; 520 = 08:40).
 4. **Sangria e fechamento do dia — somente a Bárbara** (permissão *Caixa: Sangria e fechamento do dia*), no fim do dia ou **na manhã do dia útil seguinte**. Na Frente de caixa dela aparece o quadro **"Dias aguardando sangria e fechamento"** → **Sangria e fechamento**:
    - **Sangria:** valor e destino (ex.: cofre);
    - **Fechamento:** conte a gaveta e informe o **dinheiro contado** e o **enviado para depósito**. O sistema compara com o **dinheiro esperado** (fundo + entradas em dinheiro − saídas em dinheiro ± suprimento/sangria) e mostra a **diferença**. Quem confere é avisado no sino.
