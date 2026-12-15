@@ -600,6 +600,9 @@ const NUMERIC_LIMITS: Record<string, [number, number]> = {
   'plantao.adicional_efetivo_percentual': [0, 200],
   'ferias.aviso_minimo_dias': [0, 60],
   'caixa.correcao_ate_minutos': [0, 1439],
+  'deposito_previo.prazo_restituicao_dias': [1, 365],
+  'deposito_previo.aviso_antecedencia_dias': [0, 60],
+  'livros.prazo_dia_util': [1, 20],
 };
 
 /** Parâmetros booleanos editáveis (ex.: exigência de aprovação por tipo de documento). */

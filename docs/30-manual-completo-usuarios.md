@@ -459,8 +459,26 @@ Livro de Controle de Depósito Prévio (CNFE-SC, arts. 244, 256-A e 256-B). **De
    - **Não passa do saldo.** Só a Oficial autoriza valor acima do saldo, com justificativa registrada.
    - **Nada se apaga:** lançou errado, **Estornar** com o motivo.
 3. **Encerrar protocolo:** abre o prazo de **60 dias** para restituir o saldo (ajustável em Parâmetros: `deposito_previo.prazo_restituicao_dias`). O sistema avisa no sino quem movimenta depósitos **10 dias antes** e quando o prazo **vence**.
-4. **Livro do mês:** saldo anterior, depósitos recebidos, conversões, repasses e destinações, restituições, estornos e **saldo do protocolo** após cada lançamento, com totais do mês e saldo final — consolidado ou por especialidade. **Exportar CSV.** O PDF formal (termos de abertura e encerramento, paginação, assinatura) virá com a Central de Livros Digitais.
+4. **Livro do mês:** saldo anterior, depósitos recebidos, conversões, repasses e destinações, restituições, estornos e **saldo do protocolo** após cada lançamento, com totais do mês e saldo final — consolidado ou por especialidade. **Exportar CSV.** O PDF formal (termos de abertura e encerramento, paginação, assinatura) é gerado na **Central de Livros** (6.9).
 5. **Saldos e restituições:** depósitos com saldo, **restituições pendentes e vencidas** (com aviso de dados bancários faltantes), **envelhecimento dos saldos** (até 30, 31–60, 61–90, mais de 90 dias) e saldos por especialidade. Os protocolos vigentes (transmissão de acervo, art. 256-B, § 4º) estão na aba Depósitos, situação "Em andamento".
+
+### 6.9 Central de Livros (menu Central de Livros)
+Livros financeiros do mês em **PDF**, montados a partir dos lançamentos gravados (nunca de valores digitados na tela). Acesso padrão: **Oficial** (consulta, gera, importa o assinado, registra a apresentação e retifica) e **Substituta** (consulta e baixa). Permissões *Central de Livros: consultar / gerar / retificar*, ajustáveis na Matriz.
+
+Livros: **Livro Diário Auxiliar da Receita e da Despesa (LDARD)**, **Livro Caixa — Carnê-Leão**, **Livro de Controle de Depósito Prévio** (consolidado e por especialidade: RI, RCPN, RTD, RCPJ), **Livro de Registros Financeiros** (entradas do caixa, pagamentos, depósitos prévios, totais por dia) e **Livro Diário Resumido**.
+
+1. **Identificação da serventia** (só a Oficial, uma vez): nome oficial, **CNS**, comarca, município/UF, titular e cargo. Aparece no cabeçalho de todas as páginas e nos termos.
+2. **PDF preliminar** (a qualquer momento): para conferência, com a marca d'água **"DOCUMENTO PRELIMINAR — NÃO UTILIZAR PARA PRESTAÇÃO DE CONTAS"** e as pendências impressas ao final. Não é guardado.
+3. **Gerar PDF definitivo** (Oficial): só depois do fim do mês, com a identificação completa e sem pendência impeditiva. Tem **termo de abertura**, páginas numeradas ("Página X de Y"), cabeçalho repetido, totais, **termo de encerramento** e o **código de integridade** (SHA-256 dos lançamentos). Fica guardado com hash e versão; o nome segue o padrão `LIVRO_..._AAAA_MM_ESPECIALIDADE_V01.pdf`.
+4. **Assinatura** (fora do SGI): baixe o definitivo, assine com o **certificado ICP-Brasil (A1 ou A3)** no assinador de sua preferência (assinatura PAdES, que preserva o arquivo), confira no verificador oficial (validar.iti.gov.br) e use **Importar PDF assinado**, informando o signatário e o resultado da verificação. O SGI confere que o arquivo assinado **preserva integralmente** o PDF gerado e contém campo de assinatura; recusa outro arquivo. O SGI não guarda certificado nem chave e não substitui o verificador oficial.
+5. **Registrar apresentação / análise:** Apresentado, Visado ou Com apontamentos, com data, referência (procedimento ou comprovante de envio) e observações.
+6. **Retificar** (Oficial, com motivo): gera **nova versão** (V02, V03…) a partir dos lançamentos atuais; a anterior continua guardada, marcada como **Substituída**, e pode ser baixada.
+7. **Baixar ZIP do mês:** as versões vigentes, assinadas quando importadas.
+8. **Prazo:** o quadro mostra a data-limite para gerar e assinar (5º dia útil do mês seguinte, CNFE-SC, art. 253; ajustável em Parâmetros: `livros.prazo_dia_util`).
+9. **Fechamento do mês** (aba): conferência calculada — mês encerrado, caixas conferidos, mês do caixa aprovado, extratos do banco e da máquina importados, linhas conciliadas ou justificadas, despesas decididas e pagas, pagamentos com comprovante, exportação do Asgard importada, restituições de depósito prévio vencidas e livros assinados. Cada item leva à tela onde se resolve.
+
+> **LDARD, Livro Caixa e Diário Resumido** ficam só em **preliminar** até a importação das **receitas dos atos** do Asgard (código do ato, selo, emolumentos, FRJ, ISSQN, por especialidade). Hoje eles já trazem as despesas classificadas pelo plano de contas. O Depósito Prévio e os Registros Financeiros já podem ser gerados em definitivo.
+> O SGI **não declara** que os livros estão homologados ou aceitos pela Corregedoria; o PDF não é PDF/A.
 
 ---
 
