@@ -89,7 +89,7 @@ try {
   check('Fechamento do mês com os itens calculados', (await hel.locator('tr[data-item]').count()) === 11);
 
   await hel.goto(`${BASE}/livros?aba=conciliacao&mes=${prev}`);
-  check('Conciliação LDARD × Livro Caixa', await hel.locator('h2:has-text("tratamento diferente")').isVisible());
+  check('Conciliação LDARD × Livro Caixa (todas as despesas pagas do mês)', await hel.locator('h2:has-text("Despesas pagas do mês")').isVisible());
   await hel.goto(`${BASE}/financeiro?aba=plano&sub=reclassificar&todas=1`);
   check('Tela de reclassificação de despesas', await hel.locator('h2:has-text("Despesas")').first().isVisible());
   const boxes = hel.locator('input[name=expenseId]');

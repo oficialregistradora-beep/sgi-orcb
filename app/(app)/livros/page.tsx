@@ -42,7 +42,7 @@ async function LivrosPage({ searchParams }: { searchParams: Promise<{ aba?: stri
 
       {tab === 'conciliacao' ? await (async () => {
         const r = await booksReconciliation(ctx, month);
-        const diffRows = r.rows.filter((x) => x.reason);
+        const diffCount = r.rows.filter((x) => x.reason).length;
         return (
           <div className="stack">
             <form className="row" method="get" action="/livros"><input type="hidden" name="aba" value="conciliacao" />
@@ -55,15 +55,15 @@ async function LivrosPage({ searchParams }: { searchParams: Promise<{ aba?: stri
               <Stat label="Despesas no Livro Caixa" value={formatCents(r.totals.livroCaixa)} />
               <Stat label="Diferença" value={formatCents(r.totals.diff)} hint={r.unflagged ? `${r.unflagged} despesa(s) com diferença sem a marca de tratamento fiscal distinto` : undefined} tone={r.unflagged ? 'warn' : undefined} />
             </div>
-            <div className="card"><div className="card-head"><h2>Despesas com tratamento diferente nos dois livros</h2>
-              <p>Quando os dados do Diário são usados para fins tributários, a despesa com tratamento fiscal distinto deve ser identificada (CNN, art. 193-A, § 2º). Marque na despesa (Financeiro → despesa → Tratamento fiscal).</p></div>
+            <div className="card"><div className="card-head"><h2>Despesas pagas do mês</h2>
+              <p>{r.rows.length} despesa(s) paga(s), {diffCount} com valor diferente nos dois livros (destacadas). Quando os dados do Diário são usados para fins tributários, a despesa com tratamento fiscal distinto deve ser identificada (CNN, art. 193-A, § 2º). Marque na despesa (Financeiro → despesa → Tratamento fiscal).</p></div>
               <div className="card-body flush table-wrap" tabIndex={0}>
-                {diffRows.length ? <table className="table"><thead><tr><th>Pagamento</th><th>Despesa</th><th className="num">LDARD</th><th className="num">Livro Caixa</th><th>Motivo</th><th>Marcada</th></tr></thead>
-                  <tbody>{diffRows.map((x) => (
-                    <tr key={x.expense_id}><td className="small nowrap">{fmtDate(x.paid_on)}</td><td><Link href={`/financeiro/despesas/${x.expense_id}`}>{x.history}</Link><div className="small muted">{x.category}</div></td>
-                      <td className="num">{formatCents(x.ldard)}</td><td className="num">{formatCents(x.livroCaixa)}</td><td className="small">{x.reason}</td>
-                      <td>{x.differs ? <span className="tag tag-ok" title={x.note ?? ''}>Sim</span> : <span className="tag tag-warn">Não</span>}</td></tr>
-                  ))}</tbody></table> : <p className="small muted" style={{ padding: 16 }}>Nenhuma diferença entre os dois livros neste mês.</p>}
+                {r.rows.length ? <table className="table"><thead><tr><th>Pagamento</th><th>Despesa</th><th className="num">LDARD</th><th className="num">Livro Caixa</th><th>Motivo</th><th>Marcada</th></tr></thead>
+                  <tbody>{r.rows.map((x) => (
+                    <tr key={x.expense_id} data-diff={x.reason ? '1' : undefined} style={x.reason ? { background: 'var(--warn-soft)' } : undefined}><td className="small nowrap">{fmtDate(x.paid_on)}</td><td><Link href={`/financeiro/despesas/${x.expense_id}`}>{x.history}</Link><div className="small muted">{x.category}</div></td>
+                      <td className="num">{formatCents(x.ldard)}</td><td className="num">{formatCents(x.livroCaixa)}</td><td className="small">{x.reason || (x.ldard || x.livroCaixa ? 'Igual nos dois livros' : 'Fora dos dois livros')}</td>
+                      <td>{!x.reason && !x.differs ? <span className="muted">—</span> : x.differs ? <span className="tag tag-ok" title={x.note ?? ''}>Sim</span> : <span className="tag tag-warn">Não</span>}</td></tr>
+                  ))}</tbody></table> : <p className="small muted" style={{ padding: 16 }}>Nenhuma despesa paga neste mês.</p>}
               </div></div>
           </div>
         );
