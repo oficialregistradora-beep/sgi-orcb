@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { requirePageCtx } from '@/server/web/session.ts';
-import { bookAccess, closingChecklist, getInstitution, monthOverview } from '@/server/modules/books.ts';
+import { bookAccess, booksReconciliation, closingChecklist, getInstitution, monthOverview, VISITAS_OPTIONS } from '@/server/modules/books.ts';
 import { todayLocal } from '@/domain/time.ts';
+import { formatCents } from '@/domain/money.ts';
 import { fmtDate, fmtDateTime } from '@/ui/format.ts';
 import { PageHead, Stat } from '@/ui/Stat.tsx';
 import { ActionForm } from '@/ui/ActionForm.tsx';
-import { bookOpAction, institutionAction } from '../../actions/books.ts';
+import { bookOpAction, institutionAction, visitasAction } from '../../actions/books.ts';
 import { withGuard } from '@/server/web/guard.ts';
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,7 @@ async function LivrosPage({ searchParams }: { searchParams: Promise<{ aba?: stri
   const sp = await searchParams;
   const a = bookAccess(ctx);
   if (!a.ver) return <div className="stack"><PageHead title="Central de Livros" /><div className="alert alert-warn">Sem acesso aos livros. Fale com a Oficial.</div></div>;
-  const tab = sp.aba === 'identificacao' || sp.aba === 'fechamento' ? sp.aba : 'livros';
+  const tab = sp.aba === 'identificacao' || sp.aba === 'fechamento' || sp.aba === 'conciliacao' ? sp.aba : 'livros';
   const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.mes ?? '') ? sp.mes! : previousMonth();
 
   return (
@@ -35,10 +36,38 @@ async function LivrosPage({ searchParams }: { searchParams: Promise<{ aba?: stri
       <nav className="tabs">
         <Link href={`/livros?mes=${month}`} aria-current={tab === 'livros' ? 'page' : undefined}>Livros do mês</Link>
         <Link href={`/livros?aba=fechamento&mes=${month}`} aria-current={tab === 'fechamento' ? 'page' : undefined}>Fechamento do mês</Link>
+        <Link href={`/livros?aba=conciliacao&mes=${month}`} aria-current={tab === 'conciliacao' ? 'page' : undefined}>LDARD × Livro Caixa</Link>
         <Link href={`/livros?aba=identificacao&mes=${month}`} aria-current={tab === 'identificacao' ? 'page' : undefined}>Identificação da serventia</Link>
       </nav>
 
-      {tab === 'fechamento' ? await (async () => {
+      {tab === 'conciliacao' ? await (async () => {
+        const r = await booksReconciliation(ctx, month);
+        const diffRows = r.rows.filter((x) => x.reason);
+        return (
+          <div className="stack">
+            <form className="row" method="get" action="/livros"><input type="hidden" name="aba" value="conciliacao" />
+              <label htmlFor="cc-m" className="small">Mês</label>
+              <input id="cc-m" name="mes" type="month" className="input" defaultValue={month} max={todayLocal().slice(0, 7)} />
+              <button type="submit" className="btn">Abrir</button>
+              <a className="btn" href={`/api/v1/livros/conciliacao?mes=${month}`}>Baixar CSV</a></form>
+            <div className="grid grid-3">
+              <Stat label="Despesas no LDARD" value={formatCents(r.totals.ldard)} />
+              <Stat label="Despesas no Livro Caixa" value={formatCents(r.totals.livroCaixa)} />
+              <Stat label="Diferença" value={formatCents(r.totals.diff)} hint={r.unflagged ? `${r.unflagged} despesa(s) com diferença sem a marca de tratamento fiscal distinto` : undefined} tone={r.unflagged ? 'warn' : undefined} />
+            </div>
+            <div className="card"><div className="card-head"><h2>Despesas com tratamento diferente nos dois livros</h2>
+              <p>Quando os dados do Diário são usados para fins tributários, a despesa com tratamento fiscal distinto deve ser identificada (CNN, art. 193-A, § 2º). Marque na despesa (Financeiro → despesa → Tratamento fiscal).</p></div>
+              <div className="card-body flush table-wrap" tabIndex={0}>
+                {diffRows.length ? <table className="table"><thead><tr><th>Pagamento</th><th>Despesa</th><th className="num">LDARD</th><th className="num">Livro Caixa</th><th>Motivo</th><th>Marcada</th></tr></thead>
+                  <tbody>{diffRows.map((x) => (
+                    <tr key={x.expense_id}><td className="small nowrap">{fmtDate(x.paid_on)}</td><td><Link href={`/financeiro/despesas/${x.expense_id}`}>{x.history}</Link><div className="small muted">{x.category}</div></td>
+                      <td className="num">{formatCents(x.ldard)}</td><td className="num">{formatCents(x.livroCaixa)}</td><td className="small">{x.reason}</td>
+                      <td>{x.differs ? <span className="tag tag-ok" title={x.note ?? ''}>Sim</span> : <span className="tag tag-warn">Não</span>}</td></tr>
+                  ))}</tbody></table> : <p className="small muted" style={{ padding: 16 }}>Nenhuma diferença entre os dois livros neste mês.</p>}
+              </div></div>
+          </div>
+        );
+      })() : tab === 'fechamento' ? await (async () => {
         const items = await closingChecklist(ctx, month);
         const ok = items.filter((i) => i.ok).length;
         return (
@@ -93,11 +122,12 @@ async function LivrosPage({ searchParams }: { searchParams: Promise<{ aba?: stri
               {generated ? <a className="btn" href={`/api/v1/livros/zip?mes=${month}`}>Baixar ZIP do mês</a> : null}
             </form>
             <div className="grid grid-4">
-              <Stat label="Livros/escopos" value={o.rows.length} />
+              <Stat label="Livros" value={o.rows.length} />
               <Stat label="Definitivos gerados" value={generated} />
               <Stat label="Assinados" value={done} tone={done === generated && generated ? 'pos' : undefined} />
-              <Stat label="Prazo (assinatura)" value={fmtDate(o.deadline)} hint="geração e assinatura até o 5º dia útil do mês seguinte (CNFE-SC, art. 253)" tone={o.deadline < todayLocal() && done < o.rows.length ? 'warn' : undefined} />
+              <Stat label="Prazo (assinatura)" value={fmtDate(o.deadline)} hint="geração e assinatura até o 5º dia útil do mês seguinte (CNFE-SC, art. 253)" tone={o.overdue ? 'neg' : undefined} />
             </div>
+            {o.overdue ? <div className="alert alert-danger" role="alert"><strong>Prazo vencido em {fmtDate(o.deadline)}</strong> (5º dia útil, CNFE-SC, art. 253). Ainda sem definitivo assinado: {o.pendingSign.join('; ')}.</div> : null}
             {!o.institution.cns ? <div className="alert alert-warn">Preencha a <Link href={`/livros?aba=identificacao&mes=${month}`}>identificação da serventia</Link> (nome, CNS, comarca, titular) antes de gerar os livros definitivos.</div> : null}
             <div className="alert">O SGI não guarda certificado nem chave. Baixe o PDF definitivo, assine com o certificado ICP-Brasil (A1 ou A3) no assinador de sua preferência,
               confira no verificador oficial (validar.iti.gov.br) e importe o arquivo assinado. O SGI confere que o assinado preserva o PDF original.</div>
@@ -105,10 +135,31 @@ async function LivrosPage({ searchParams }: { searchParams: Promise<{ aba?: stri
               const key = `${r.type}-${r.specialty ?? 'C'}`;
               const pre = `/api/v1/livros/preliminar?tipo=${r.type}&mes=${month}${r.specialty ? `&esp=${r.specialty}` : ''}`;
               const c = r.current;
+              const ext = r.external;
               return (
                 <div className="card" key={key} data-book={key}>
-                  <div className="card-head"><h2>{r.title}</h2><p>{r.scope} · {r.entries} lançamento(s){c ? <> · <span className={STATUS[c.status]![1]}>{STATUS[c.status]![0]}</span></> : <> · <span className="tag">Sem definitivo</span></>}</p></div>
+                  <div className="card-head"><h2>{r.title}</h2><p>{r.type === 'DEPOSITO_PREVIO' ? 'Livro único (todas as especialidades)' : r.scope} · {r.entries} lançamento(s){ext ? <> · <span className="tag tag-ok">Livro do Asgard anexado</span></> : c ? <> · <span className={STATUS[c.status]![1]}>{STATUS[c.status]![0]}</span></> : r.managementOnly ? <> · <span className="tag">Relatório gerencial</span></> : <> · <span className="tag">Sem definitivo</span></>}</p></div>
                   <div className="card-body stack">
+                    {r.managementOnly ? <p className="small muted">Relatório gerencial: não foi localizada norma que o exija. Não substitui o Livro Diário Auxiliar.</p> : null}
+                    {r.type === 'DEPOSITO_PREVIO' ? (
+                      <div className="stack">
+                        <p className="small muted">O livro usado é o impresso pelo Asgard, que já discrimina as especialidades. Anexe o PDF do mês; com ele anexado, o SGI não gera outro definitivo deste livro.</p>
+                        {ext ? <div className="small">Anexado: <a href={`/api/v1/livros/anexo/${ext.id}`}>{ext.filename}</a> · enviado em {fmtDate(ext.sent_on)} · anexado em {fmtDateTime(ext.attached_at)} por {ext.who} · SHA-256 {ext.sha256.slice(0, 16)}…{ext.notes ? ` · ${ext.notes}` : ''}</div> : null}
+                        {a.gerar && !c ? (
+                          <details className="disclosure"><summary><a>{ext ? 'Substituir o livro do Asgard anexado' : 'Anexar o livro do Asgard (PDF)'}</a></summary>
+                            <ActionForm action={bookOpAction} submitLabel="Anexar livro do Asgard">
+                              <input type="hidden" name="op" value="anexo" /><input type="hidden" name="type" value={r.type} /><input type="hidden" name="period" value={month} />
+                              <div className="form-grid">
+                                <div className="field"><label htmlFor={`ax-${key}`}>PDF do livro (Asgard)</label><input id={`ax-${key}`} name="file" type="file" accept="application/pdf,.pdf" className="input" required /></div>
+                                <div className="field"><label htmlFor={`as-${key}`}>Data de envio</label><input id={`as-${key}`} name="sentOn" type="date" className="input" required defaultValue={todayLocal()} max={todayLocal()} /></div>
+                                <div className="field"><label htmlFor={`an-${key}`}>Observações</label><input id={`an-${key}`} name="notes" className="input" maxLength={500} /></div>
+                                {ext ? <div className="field"><label htmlFor={`ar-${key}`}>Motivo da substituição</label><input id={`ar-${key}`} name="replaceReason" className="input" required minLength={5} maxLength={500} /></div> : null}
+                              </div>
+                            </ActionForm>
+                          </details>
+                        ) : null}
+                      </div>
+                    ) : null}
                     {r.issues.length ? <ul className="small">{r.issues.map((i, n) => <li key={n} >{i.level === 'BLOQUEIO' ? <span className="tag tag-danger">Pendência impeditiva</span> : <span className="tag tag-warn">Alerta</span>} {i.message}</li>)}</ul> : null}
                     <div className="row">
                       <a className="btn" href={pre} target="_blank" rel="noopener">PDF preliminar</a>
@@ -123,12 +174,16 @@ async function LivrosPage({ searchParams }: { searchParams: Promise<{ aba?: stri
                         {c.presented_on ? <> · apresentado em {fmtDate(c.presented_on)}{c.presented_ref ? ` (${c.presented_ref})` : ''}</> : null}
                         {c.rectify_reason ? <> · retificação: {c.rectify_reason}</> : null}</div>
                     ) : null}
-                    {!c && a.gerar && !r.blocked ? (
+                    {!c && !ext && a.gerar && !r.blocked ? (
                       <ActionForm action={bookOpAction} submitLabel="Gerar PDF definitivo" confirm="Gerar o PDF definitivo? Ele fica guardado e não pode ser alterado (só retificado, com nova versão).">
                         <input type="hidden" name="op" value="gerar" /><input type="hidden" name="type" value={r.type} /><input type="hidden" name="period" value={month} />
                         {r.specialty ? <input type="hidden" name="specialty" value={r.specialty} /> : null}
                         <div className="field"><label htmlFor={`bn-${key}`}>Número do livro (opcional)</label><input id={`bn-${key}`} name="bookNumber" className="input" maxLength={40} /></div>
                       </ActionForm>
+                    ) : null}
+                    {!c && !ext && !r.managementOnly && a.gerar ? (
+                      <div className="row"><button type="button" className="btn" disabled aria-describedby={`sd-${key}`}>Importar PDF assinado</button>
+                        <span id={`sd-${key}`} className="small muted">Disponível depois de gerar o PDF definitivo{r.blocked ? ' (há pendência impeditiva acima)' : ''}.</span></div>
                     ) : null}
                     {c && a.gerar && !c.signed_filename ? (
                       <details className="disclosure"><summary><a>Importar PDF assinado</a></summary>
@@ -172,6 +227,20 @@ async function LivrosPage({ searchParams }: { searchParams: Promise<{ aba?: stri
                 </div>
               );
             })}
+            <div className="card" data-book="VISITAS"><div className="card-head"><h2>Livro de Visitas e Correições</h2><p>Só a indicação de situação: a escrituração é dispensada quando os eventos constam no SCI ou em outro sistema da Corregedoria (CNFE-SC, art. 242, § 1º).</p></div>
+              <div className="card-body stack">
+                <div className="small">Situação: <strong>{o.visitas && o.visitas in VISITAS_OPTIONS ? VISITAS_OPTIONS[o.visitas as keyof typeof VISITAS_OPTIONS] : 'Não informada'}</strong></div>
+                {ctx.principal.isOwner ? (
+                  <ActionForm action={visitasAction} submitLabel="Salvar situação" inline>
+                    <select name="value" className="input" aria-label="Situação do Livro de Visitas e Correições" defaultValue={o.visitas || ''} required>
+                      <option value="" disabled>Selecione…</option>
+                      {(Object.keys(VISITAS_OPTIONS) as (keyof typeof VISITAS_OPTIONS)[]).map((k) => <option key={k} value={k}>{VISITAS_OPTIONS[k]}</option>)}</select>
+                  </ActionForm>
+                ) : null}
+              </div></div>
+            {o.oldPerSpecialty.length ? (
+              <div className="small muted">Livros por especialidade gerados antes do livro único (guardados): {o.oldPerSpecialty.map((b) => <span key={b.id}> <a href={`/api/v1/livros/${b.id}`}>{b.filename}</a></span>)}</div>
+            ) : null}
           </div>
         );
       })()}

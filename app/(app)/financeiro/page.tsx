@@ -14,6 +14,7 @@ import { ActionForm } from '@/ui/ActionForm.tsx';
 import { financeAdminAction, requestExpenseAction } from '../../actions/phase4b.ts';
 import { withGuard } from '@/server/web/guard.ts';
 import { PlanoDeContas } from './PlanoDeContas.tsx';
+import { Reclassificar } from './Reclassificar.tsx';
 import { CategorySelect } from '@/ui/CategorySelect.tsx';
 import { AsgardReport } from './Asgard.tsx';
 import { RecurringExpenses } from './Recorrentes.tsx';
@@ -48,7 +49,7 @@ function ExpenseTable({ rows }: { rows: ExpenseRow[] }) {
   );
 }
 
-async function FinanceiroPage({ searchParams }: { searchParams: Promise<{ aba?: string; situacao?: string; mes?: string; centro?: string; q?: string; de?: string; ate?: string; ano?: string; sub?: string; grupo?: string; pend?: string; rubrica?: string }> }) {
+async function FinanceiroPage({ searchParams }: { searchParams: Promise<{ aba?: string; situacao?: string; mes?: string; centro?: string; q?: string; de?: string; ate?: string; ano?: string; sub?: string; grupo?: string; pend?: string; rubrica?: string; todas?: string }> }) {
   const ctx = await requirePageCtx();
   const sp = await searchParams;
   const p = ctx.principal;
@@ -361,7 +362,15 @@ async function FinanceiroPage({ searchParams }: { searchParams: Promise<{ aba?: 
         );
       })() : null}
 
-      {tab === 'plano' ? <PlanoDeContas ctx={ctx} sp={sp} /> : null}
+      {tab === 'plano' ? (
+        <div className="stack">
+          <nav className="tabs">
+            <Link href="/financeiro?aba=plano" aria-current={sp.sub !== 'reclassificar' ? 'page' : undefined}>Rubricas</Link>
+            <Link href="/financeiro?aba=plano&sub=reclassificar" aria-current={sp.sub === 'reclassificar' ? 'page' : undefined}>Reclassificar despesas</Link>
+          </nav>
+          {sp.sub === 'reclassificar' ? <Reclassificar ctx={ctx} sp={sp} /> : <PlanoDeContas ctx={ctx} sp={sp} />}
+        </div>
+      ) : null}
 
       {tab === 'cadastros' ? await (async () => {
         const dir = await directory(ctx);

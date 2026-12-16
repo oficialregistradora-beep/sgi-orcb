@@ -52,7 +52,7 @@ export async function expenseAction(_p: ActionState, fd: FormData): Promise<Acti
       case 'aprovar': await decideExpense(ctx, id, true, optStr(fd, 'notes')); return 'Despesa aprovada.';
       case 'rejeitar': await decideExpense(ctx, id, false, optStr(fd, 'notes')); return 'Despesa rejeitada.';
       case 'pagar':
-        await registerPayment(ctx, id, { paidOn: str(fd, 'paidOn'), amountCents: money(fd, 'amount')!, method: str(fd, 'method') as 'PIX', reference: optStr(fd, 'reference') });
+        await registerPayment(ctx, id, { paidOn: str(fd, 'paidOn'), amountCents: money(fd, 'amount')!, method: str(fd, 'method') as 'PIX', reference: optStr(fd, 'reference'), lateChargesCents: money(fd, 'lateCharges', false) ?? 0 });
         return 'Pagamento registrado.';
       case 'cancelar': await cancelExpense(ctx, id, str(fd, 'reason')); return 'Despesa cancelada.';
       case 'cotacao': {

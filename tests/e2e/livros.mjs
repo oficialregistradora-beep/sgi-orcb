@@ -47,6 +47,10 @@ try {
   await hel.goto(`${BASE}/livros?mes=${prev}`);
   check('LDARD bloqueado até a importação das receitas', await hel.locator('[data-book="LDARD-C"]').locator('text=Pendência impeditiva').first().isVisible()
     && !(await hel.locator('[data-book="LDARD-C"] button:has-text("Gerar PDF definitivo")').count()));
+  check('Um só Livro de Controle de Depósito Prévio', (await hel.locator('[data-book^="DEPOSITO_PREVIO"]').count()) === 1);
+  check('Importar PDF assinado aparece desativado antes do definitivo', await card(hel).locator('button:has-text("Importar PDF assinado")').isDisabled());
+  check('Diário Resumido identificado como relatório gerencial', await hel.locator('[data-book="DIARIO_RESUMIDO-C"] .tag:has-text("Relatório gerencial")').isVisible());
+  check('Livro de Visitas e Correições como indicação de situação', await hel.locator('[data-book="VISITAS"]').isVisible());
   await card(hel).locator('input[name=bookNumber]').fill('1');
   await card(hel).locator('button:has-text("Gerar PDF definitivo")').click();
   await card(hel).locator('text=Aguardando assinatura').waitFor({ timeout: 20000 });
@@ -82,7 +86,20 @@ try {
   check('ZIP do mês', zip.ok() && (await zip.body()).subarray(0, 2).toString() === 'PK');
 
   await hel.goto(`${BASE}/livros?aba=fechamento&mes=${prev}`);
-  check('Fechamento do mês com os itens calculados', (await hel.locator('tr[data-item]').count()) === 10);
+  check('Fechamento do mês com os itens calculados', (await hel.locator('tr[data-item]').count()) === 11);
+
+  await hel.goto(`${BASE}/livros?aba=conciliacao&mes=${prev}`);
+  check('Conciliação LDARD × Livro Caixa', await hel.locator('h2:has-text("tratamento diferente")').isVisible());
+  await hel.goto(`${BASE}/financeiro?aba=plano&sub=reclassificar&todas=1`);
+  check('Tela de reclassificação de despesas', await hel.locator('h2:has-text("Despesas")').first().isVisible());
+  const boxes = hel.locator('input[name=expenseId]');
+  if (await boxes.count()) {
+    await boxes.first().check();
+    await hel.selectOption('#rc-cat', { label: 'Material de expediente' });
+    await hel.click('button:has-text("Reclassificar as selecionadas")');
+    await hel.getByText('reclassificada(s)').first().waitFor({ timeout: 15000 });
+    check('Reclassificação em lote registrada', true);
+  } else check('Reclassificação em lote registrada (sem despesas no seed)', true);
 
   const bia = await login('Beatriz');
   await bia.goto(`${BASE}/livros?mes=${prev}`);

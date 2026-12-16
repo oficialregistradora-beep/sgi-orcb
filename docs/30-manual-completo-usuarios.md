@@ -465,7 +465,7 @@ Livro de Controle de Depósito Prévio (CNFE-SC, arts. 244, 256-A e 256-B). **De
 ### 6.9 Central de Livros (menu Central de Livros)
 Livros financeiros do mês em **PDF**, montados a partir dos lançamentos gravados (nunca de valores digitados na tela). Acesso padrão: **Oficial** (consulta, gera, importa o assinado, registra a apresentação e retifica) e **Substituta** (consulta e baixa). Permissões *Central de Livros: consultar / gerar / retificar*, ajustáveis na Matriz.
 
-Livros: **Livro Diário Auxiliar da Receita e da Despesa (LDARD)**, **Livro Caixa — Carnê-Leão**, **Livro de Controle de Depósito Prévio** (consolidado e por especialidade: RI, RCPN, RTD, RCPJ), **Livro de Registros Financeiros** (entradas do caixa, pagamentos, depósitos prévios, totais por dia) e **Livro Diário Resumido**.
+Livros: **Livro Diário Auxiliar da Receita e da Despesa (LDARD)**, **Livro Caixa — Carnê-Leão**, **Livro de Controle de Depósito Prévio** (um só livro; o usado é o impresso pelo Asgard, que já discrimina as especialidades), **Livro de Registros Financeiros** (art. 237, X: entradas do caixa, pagamentos, depósitos prévios, totais por dia), **Livro Diário Resumido** (identificado como **relatório gerencial**: não foi localizada norma que o exija) e o cartão do **Livro de Visitas e Correições** (só a indicação de onde constam os eventos — SCI, outro sistema da Corregedoria ou livro próprio; art. 242, § 1º).
 
 1. **Identificação da serventia** (só a Oficial, uma vez): nome oficial, **CNS**, comarca, município/UF, titular e cargo. Aparece no cabeçalho de todas as páginas e nos termos.
 2. **PDF preliminar** (a qualquer momento): para conferência, com a marca d'água **"DOCUMENTO PRELIMINAR — NÃO UTILIZAR PARA PRESTAÇÃO DE CONTAS"** e as pendências impressas ao final. Não é guardado.
@@ -474,8 +474,19 @@ Livros: **Livro Diário Auxiliar da Receita e da Despesa (LDARD)**, **Livro Caix
 5. **Registrar apresentação / análise:** Apresentado, Visado ou Com apontamentos, com data, referência (procedimento ou comprovante de envio) e observações.
 6. **Retificar** (Oficial, com motivo): gera **nova versão** (V02, V03…) a partir dos lançamentos atuais; a anterior continua guardada, marcada como **Substituída**, e pode ser baixada.
 7. **Baixar ZIP do mês:** as versões vigentes, assinadas quando importadas.
-8. **Prazo:** o quadro mostra a data-limite para gerar e assinar (5º dia útil do mês seguinte, CNFE-SC, art. 253; ajustável em Parâmetros: `livros.prazo_dia_util`).
+8. **Prazo:** o quadro mostra a data-limite para gerar e assinar (5º dia útil do mês seguinte, CNFE-SC, art. 253; ajustável em Parâmetros: `livros.prazo_dia_util`). Vencido o prazo com livro sem definitivo assinado, aparece um **aviso em vermelho** com os livros pendentes.
+   - **Importar PDF assinado** aparece **desativado** antes do definitivo, com a explicação.
+   - Os termos de abertura e de encerramento trazem a **data do primeiro e do último dia do mês**.
+   - **Depósito prévio:** use **Anexar o livro do Asgard (PDF)** com a data de envio; o SGI guarda o arquivo com hash e **não gera outro definitivo** desse livro no mês. Novo anexo do mesmo mês exige motivo (o anterior fica guardado). Se o SGI já tiver gerado o definitivo daquele mês, o anexo é recusado (para não haver dois livros).
 9. **Fechamento do mês** (aba): conferência calculada — mês encerrado, caixas conferidos, mês do caixa aprovado, extratos do banco e da máquina importados, linhas conciliadas ou justificadas, despesas decididas e pagas, pagamentos com comprovante, exportação do Asgard importada, restituições de depósito prévio vencidas e livros assinados. Cada item leva à tela onde se resolve.
+
+10. **LDARD × Livro Caixa** (aba): compara, despesa a despesa, o valor no LDARD e no Livro Caixa, com o motivo da diferença (categoria antiga, rubrica não dedutível, juros de atraso da guia) e se a despesa está marcada com **tratamento fiscal distinto** (CNN, art. 193-A, § 2º). Baixe em CSV.
+
+**Reclassificar despesas** (Financeiro → Plano de contas → Reclassificar despesas): despesas em **categoria antiga** entram no LDARD sem a classificação do plano e **não entram no Livro Caixa**. Marque uma ou várias, escolha a rubrica do plano (só as existentes) e o motivo. O pagamento registrado não muda: a reclassificação fica no histórico da despesa e na Auditoria (rubrica anterior e nova). Canceladas e rejeitadas não aparecem.
+
+**Guia do ONR (FIC-SREI) e do ON-RCPN (FIC-RCPN) paga com atraso:** no pagamento, informe os **juros de atraso** em campo próprio. O LDARD leva o valor da guia; o Livro Caixa, guia + juros.
+
+**Tratamento fiscal** (na despesa): marque quando a despesa recebe no Livro Caixa tratamento diferente do LDARD, com a descrição. Cada marcação fica registrada.
 
 > **LDARD, Livro Caixa e Diário Resumido** ficam só em **preliminar** até a importação das **receitas dos atos** do Asgard (código do ato, selo, emolumentos, FRJ, ISSQN, por especialidade). Hoje eles já trazem as despesas classificadas pelo plano de contas. O Depósito Prévio e os Registros Financeiros já podem ser gerados em definitivo.
 > O SGI **não declara** que os livros estão homologados ou aceitos pela Corregedoria; o PDF não é PDF/A.

@@ -48,7 +48,7 @@ afterAll(closePool);
 
 describe('Central de Livros', () => {
   it('só a administração acessa; a identificação da serventia é alterada só pela Oficial', async () => {
-    await expect(previewBook(cColab, 'DEPOSITO_PREVIO', prev, 'RI')).rejects.toThrow();
+    await expect(previewBook(cColab, 'DEPOSITO_PREVIO', prev, null)).rejects.toThrow();
     await expect(listBooks(cColab, prev)).rejects.toThrow();
     await expect(saveInstitution(cSubst, { nome: 'Serventia Fictícia', cns: '00.000-0', comarca: 'Comarca X', municipio: 'Cidade/SC', titular: 'Titular Fictícia', cargo: 'Oficial Registradora' }))
       .rejects.toThrow(/Somente a Oficial/);
@@ -57,8 +57,8 @@ describe('Central de Livros', () => {
   });
 
   it('preliminar tem marca d\'água, termos de abertura e encerramento e não é guardado', async () => {
-    const p = await previewBook(cSubst, 'DEPOSITO_PREVIO', prev, 'RI');
-    expect(p.filename).toBe(`PRELIMINAR_LIVRO_DEPOSITO_PREVIO_${prev.replace('-', '_')}_RI_V01.pdf`);
+    const p = await previewBook(cSubst, 'DEPOSITO_PREVIO', prev, null);
+    expect(p.filename).toBe(`PRELIMINAR_LIVRO_DEPOSITO_PREVIO_${prev.replace('-', '_')}_CONSOLIDADO_V01.pdf`);
     const doc = await PDFDocument.load(p.bytes);
     expect(doc.getPageCount()).toBeGreaterThanOrEqual(3);
     const t = pdfText(p.bytes);
@@ -71,15 +71,16 @@ describe('Central de Livros', () => {
   });
 
   it('definitivo bloqueado sem identificação e com o mês em curso', async () => {
-    const v = await validateBook(cOwner, 'DEPOSITO_PREVIO', prev, 'RI');
+    const v = await validateBook(cOwner, 'DEPOSITO_PREVIO', prev, null);
     expect(v.blocked).toBe(true);
-    await expect(generateDefinitive(cOwner, 'DEPOSITO_PREVIO', prev, 'RI')).rejects.toThrow(/Identificação da serventia incompleta/);
+    await expect(generateDefinitive(cOwner, 'DEPOSITO_PREVIO', prev, null)).rejects.toThrow(/Identificação da serventia incompleta/);
     await saveInstitution(cOwner, { nome: 'Ofício de Registros Fictício', cns: '12.345-6', comarca: 'Comarca Fictícia', municipio: 'Cidade Fictícia/SC', titular: 'Titular Fictícia', cargo: 'Oficial Registradora' });
     expect((await getInstitution()).cns).toBe('12.345-6');
-    expect((await validateBook(cOwner, 'DEPOSITO_PREVIO', prev, 'RI')).blocked).toBe(false);
-    await expect(generateDefinitive(cOwner, 'DEPOSITO_PREVIO', current, 'RI')).rejects.toThrow(/ainda não terminou/);
-    await expect(generateDefinitive(cSubst, 'DEPOSITO_PREVIO', prev, 'RI')).rejects.toThrow();
+    expect((await validateBook(cOwner, 'DEPOSITO_PREVIO', prev, null)).blocked).toBe(false);
+    await expect(generateDefinitive(cOwner, 'DEPOSITO_PREVIO', current, null)).rejects.toThrow(/ainda não terminou/);
+    await expect(generateDefinitive(cSubst, 'DEPOSITO_PREVIO', prev, null)).rejects.toThrow();
     await expect(generateDefinitive(cOwner, 'LDARD', prev, 'RI')).rejects.toThrow(/consolidado/);
+    await expect(generateDefinitive(cOwner, 'DEPOSITO_PREVIO', prev, 'RI')).rejects.toThrow(/livro único|é único/);
   });
 
   it('LDARD, Livro Caixa e Diário Resumido ficam bloqueados até a importação das receitas', async () => {
@@ -95,18 +96,18 @@ describe('Central de Livros', () => {
 
   let dpId: string, rfId: string, dpV2: string;
   it('gera o definitivo, guarda com hash e é imutável; não gera outro sem retificação', async () => {
-    dpId = await generateDefinitive(cOwner, 'DEPOSITO_PREVIO', prev, 'RI', 'Livro 1');
+    dpId = await generateDefinitive(cOwner, 'DEPOSITO_PREVIO', prev, null, 'Livro 1');
     rfId = await generateDefinitive(cOwner, 'REGISTROS_FINANCEIROS', prev);
     const list = await listBooks(cSubst, prev);
     expect(list.map((b) => b.filename).sort()).toEqual([
-      `LIVRO_DEPOSITO_PREVIO_${prev.replace('-', '_')}_RI_V01.pdf`, `LIVRO_REGISTROS_FINANCEIROS_${prev.replace('-', '_')}_CONSOLIDADO_V01.pdf`]);
+      `LIVRO_DEPOSITO_PREVIO_${prev.replace('-', '_')}_CONSOLIDADO_V01.pdf`, `LIVRO_REGISTROS_FINANCEIROS_${prev.replace('-', '_')}_CONSOLIDADO_V01.pdf`]);
     expect(list.find((b) => b.id === dpId)).toMatchObject({ status: 'AGUARDANDO_ASSINATURA', version: 1, entries: 2 });
     const d = await downloadBook(cSubst, dpId, false);
     const t = pdfText(d.bytes);
     expect(t).not.toContain('DOCUMENTO PRELIMINAR');
     expect(t).toContain('12.345-6');
     expect(t).toContain('Livro nº Livro 1');
-    await expect(generateDefinitive(cOwner, 'DEPOSITO_PREVIO', prev, 'RI')).rejects.toThrow(/já tem versão definitiva/);
+    await expect(generateDefinitive(cOwner, 'DEPOSITO_PREVIO', prev, null)).rejects.toThrow(/já tem versão definitiva/);
     await expect(query(getPool(), 'UPDATE book_documents SET pdf = $2 WHERE id = $1', [dpId, Buffer.from('%PDF-x')])).rejects.toThrow(/imutável/);
     await expect(query(getPool(), 'DELETE FROM book_documents WHERE id = $1', [dpId])).rejects.toThrow(/não é excluído/);
   });
@@ -148,7 +149,7 @@ describe('Central de Livros', () => {
     const z = await zipMonth(cSubst, prev);
     expect(z.filename).toBe(`LIVROS_${prev.replace('-', '_')}.zip`);
     const names = [...readZip(z.bytes).keys()].sort();
-    expect(names).toEqual([`LIVRO_DEPOSITO_PREVIO_${prev.replace('-', '_')}_RI_V02.pdf`, `LIVRO_REGISTROS_FINANCEIROS_${prev.replace('-', '_')}_CONSOLIDADO_V01_ASSINADO.pdf`]);
+    expect(names).toEqual([`LIVRO_DEPOSITO_PREVIO_${prev.replace('-', '_')}_CONSOLIDADO_V02.pdf`, `LIVRO_REGISTROS_FINANCEIROS_${prev.replace('-', '_')}_CONSOLIDADO_V01_ASSINADO.pdf`]);
     await expect(zipMonth(cOwner, current)).rejects.toThrow(/Nenhum livro/);
     expect((await verifyAuditChain(getPool())).ok).toBe(true);
   });
@@ -158,7 +159,7 @@ describe('Central de Livros', () => {
     const by = Object.fromEntries(items.map((i) => [i.key, i]));
     expect(by.mes!.ok).toBe(true);
     expect(by.extratos!.ok).toBe(false);
-    expect(by.livros).toMatchObject({ ok: false, detail: '1 de 2 livro(s) assinado(s).' });
+    expect(by.livros).toMatchObject({ ok: false, detail: '1 de 2 livro(s) assinado(s) ou anexado(s).' });
     expect((await closingChecklist(cOwner, current)).find((i) => i.key === 'mes')!.ok).toBe(false);
     await expect(closingChecklist(cColab, prev)).rejects.toThrow();
     // Janeiro de 2027: 1º é feriado (se cadastrado) e 2-3 são fim de semana; o 5º dia útil cai entre 7 e 8.

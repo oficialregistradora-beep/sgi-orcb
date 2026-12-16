@@ -564,7 +564,7 @@ export async function dreReport(ctx: Ctx, fromMonth: string, toMonth: string) {
   for (const sums of byDay.values()) for (const s of sums) { entradas += s.totalEntradas; repasses += s.repasses; devolucoes += s.devolucoes; despesasCaixa += s.despesas; }
   const withFinance = (await financeScope(db, ctx.principal)) === null;
   const fin = withFinance ? await query<{ name: string; v: string }>(db,
-    `SELECT fc.name, sum(p.amount)::text AS v FROM expense_payments p JOIN expenses e ON e.id = p.expense_id JOIN finance_categories fc ON fc.id = e.category_id
+    `SELECT fc.name, sum(p.amount)::text AS v FROM expense_payments p JOIN expenses e ON e.id = p.expense_id JOIN v_expense_category vc ON vc.expense_id = e.id JOIN finance_categories fc ON fc.id = vc.category_id
       WHERE p.paid_on >= $1 AND p.paid_on < $2 GROUP BY fc.name ORDER BY sum(p.amount) DESC`, [from, toExcl]) : [];
   return { withFinance, ...dre({ entradas, repasses, devolucoes, despesasCaixa, despesasFinanceiro: fin.map((r) => ({ name: r.name, cents: toCents(r.v) })) }) };
 }

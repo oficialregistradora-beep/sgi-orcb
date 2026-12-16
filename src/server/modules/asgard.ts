@@ -126,7 +126,7 @@ export async function listMonth(ctx: Ctx, month: string): Promise<AsgardRow[]> {
     `SELECT e.id AS expense_id, p.paid_on, e.description, s.name AS supplier_name, s.document_hmac AS supplier_doc, p.amount::text AS amount, fc.name AS category,
             x.asgard_type AS own_type, s.asgard_type AS supplier_type, fc.asgard_type AS category_type, x.fiscal_doc, x.prior_auth,
             p.classification AS cls, fc.legacy, fc.id AS category_id
-       FROM expense_payments p JOIN expenses e ON e.id = p.expense_id JOIN finance_categories fc ON fc.id = e.category_id
+       FROM expense_payments p JOIN expenses e ON e.id = p.expense_id JOIN v_expense_category vc ON vc.expense_id = e.id JOIN finance_categories fc ON fc.id = vc.category_id
        LEFT JOIN suppliers s ON s.id = e.supplier_id LEFT JOIN expense_asgard x ON x.expense_id = e.id
       WHERE to_char(p.paid_on, 'YYYY-MM') = $1 ORDER BY p.paid_on, e.description`, [month]);
   const current = new Map<string, Classification | null>();

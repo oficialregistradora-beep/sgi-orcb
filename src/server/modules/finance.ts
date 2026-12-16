@@ -9,7 +9,7 @@ import { decryptField, encryptField, hmacLookup, normalizeCpf } from '../crypto.
 import { getNumberSetting, getSetting } from '../settings.ts';
 import { checkFile } from '../files.ts';
 import { addDays, addMonths, todayLocal } from '../../domain/time.ts';
-import { centsToDb, toCents } from '../../domain/money.ts';
+import { centsToDb, formatCents, toCents } from '../../domain/money.ts';
 import { budgetVsActual, cashFlow, competenceDate, contractAlerts, dueDateIn, monthsBetween, normalizeCnpj, projectOutflows } from '../../domain/finance.ts';
 import { notifyUsers } from './notifications.ts';
 import { assertCostCenterInScope, financeScope, financeUsers, requireFullFinance } from './financeAccess.ts';
@@ -321,21 +321,21 @@ export async function requestExpense(ctx: Ctx, input: z.input<typeof expenseSche
 
 export type ExpenseRow = {
   id: string; kind: string; origin: string; description: string; supplier_id: string | null; supplier_name: string | null; contract_id: string | null;
-  project_id: string | null; project_name: string | null; cost_center_id: string; cost_center: string; sector_id: string; category_id: string; category: string;
+  project_id: string | null; project_name: string | null; cost_center_id: string; cost_center: string; sector_id: string; category_id: string; category: string; category_code: string;
   amount: string; competence: string; due_date: string; status: string; requested_by: string; requested_by_name: string; requested_at: Date;
   justification: string | null; decided_by: string | null; decided_by_name: string | null; decided_at: Date | null; decision_notes: string | null;
-  cancel_reason: string | null; paid_on: string | null; paid_amount: string | null; method: string | null; paid_by_name: string | null; reference: string | null;
+  cancel_reason: string | null; paid_on: string | null; paid_amount: string | null; method: string | null; paid_by_name: string | null; reference: string | null; late_charges: string | null;
   receipts: number;
 };
 
 const EXPENSE_SELECT = `
   SELECT e.id, e.kind, e.origin, e.description, e.supplier_id, s.name AS supplier_name, e.contract_id, e.project_id, pr.name AS project_name,
-         e.cost_center_id, cc.code || ' — ' || cc.name AS cost_center, cc.sector_id, e.category_id, fc.name AS category, e.amount::text, e.competence, e.due_date,
+         e.cost_center_id, cc.code || ' — ' || cc.name AS cost_center, cc.sector_id, e.category_id, fc.name AS category, fc.code AS category_code, e.amount::text, e.competence, e.due_date,
          e.status, e.requested_by, ur.display_name AS requested_by_name, e.requested_at, e.justification, e.decided_by, ud.display_name AS decided_by_name,
-         e.decided_at, e.decision_notes, e.cancel_reason, p.paid_on, p.amount::text AS paid_amount, p.method, up.display_name AS paid_by_name, p.reference,
+         e.decided_at, e.decision_notes, e.cancel_reason, p.paid_on, p.amount::text AS paid_amount, p.method, up.display_name AS paid_by_name, p.reference, p.late_charges::text AS late_charges,
          (SELECT count(*)::int FROM finance_attachments a WHERE a.expense_id = e.id AND a.kind = 'COMPROVANTE') AS receipts
     FROM expenses e
-    JOIN cost_centers cc ON cc.id = e.cost_center_id JOIN finance_categories fc ON fc.id = e.category_id JOIN users ur ON ur.id = e.requested_by
+    JOIN cost_centers cc ON cc.id = e.cost_center_id JOIN v_expense_category vc ON vc.expense_id = e.id JOIN finance_categories fc ON fc.id = vc.category_id JOIN users ur ON ur.id = e.requested_by
     LEFT JOIN suppliers s ON s.id = e.supplier_id LEFT JOIN projects pr ON pr.id = e.project_id LEFT JOIN users ud ON ud.id = e.decided_by
     LEFT JOIN expense_payments p ON p.expense_id = e.id LEFT JOIN users up ON up.id = p.paid_by`;
 
@@ -399,7 +399,11 @@ const paymentSchema = z.object({
   amountCents: cents,
   method: z.enum(['PIX', 'BOLETO', 'TRANSFERENCIA', 'DEBITO_AUTOMATICO', 'CARTAO', 'DINHEIRO']),
   reference: z.string().trim().max(200).optional(),
+  lateChargesCents: z.number().int().min(0).optional(),
 });
+
+/** Rubricas cuja guia pode ser paga com juros de atraso: guia no LDARD, guia + juros no Livro Caixa (ordem corretiva, ajuste 5). */
+export const LATE_CHARGE_CODES = ['PC21_001', 'PC21_003'];
 
 export async function registerPayment(ctx: Ctx, id: string, input: z.input<typeof paymentSchema>): Promise<void> {
   requirePermission(ctx, 'financeiro.pagar');
@@ -414,13 +418,16 @@ export async function registerPayment(ctx: Ctx, id: string, input: z.input<typeo
     if (d.amountCents !== toCents(e.amount)) throw new AppError('O valor pago deve ser igual ao valor aprovado (pagamentos parciais não são admitidos; ajuste exige nova solicitação).');
     if ((await getSetting<boolean>(c, 'financeiro.comprovante_obrigatorio', true)) && e.receipts === 0) throw new AppError('Anexe o comprovante antes de registrar o pagamento.');
     // Classificação da rubrica congelada no pagamento: alterar o plano de contas depois não muda o que já foi pago.
-    const cls = await classificationOf(c, (await queryOne<{ category_id: string }>(c, 'SELECT category_id FROM expenses WHERE id = $1', [id]))!.category_id);
-    await query(c, 'INSERT INTO expense_payments (expense_id, paid_on, amount, method, reference, paid_by, classification) VALUES ($1,$2,$3,$4,$5,$6,$7)',
-      [id, d.paidOn, centsToDb(d.amountCents), d.method, d.reference ?? null, ctx.principal.userId, cls ? JSON.stringify(cls) : null])
+    const catId = (await queryOne<{ category_id: string }>(c, 'SELECT category_id FROM v_expense_category WHERE expense_id = $1', [id]))!.category_id;
+    const cls = await classificationOf(c, catId);
+    const late = d.lateChargesCents ?? 0;
+    if (late > 0 && !LATE_CHARGE_CODES.includes(cls?.codigo ?? '')) throw new AppError('Juros de atraso em campo próprio só para as guias do ONR (FIC-SREI) e do ON-RCPN (FIC-RCPN).');
+    await query(c, 'INSERT INTO expense_payments (expense_id, paid_on, amount, method, reference, paid_by, classification, late_charges) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
+      [id, d.paidOn, centsToDb(d.amountCents), d.method, d.reference ?? null, ctx.principal.userId, cls ? JSON.stringify(cls) : null, centsToDb(late)])
       .catch((err: { code?: string }) => { if (err.code === '23505') throw new ConflictError('Pagamento já registrado.'); throw err; });
     await query(c, "UPDATE expenses SET status='PAGA', updated_at=now() WHERE id=$1", [id]);
     await event(c, ctx, id, 'PAGA', { data: d.paidOn, forma: d.method });
-    await audit(c, ctx, { action: 'FIN_PAGAMENTO', entityType: 'expense', entityId: id, summary: `Pagamento de ${e.description} (${e.amount}) em ${d.paidOn} via ${d.method}${selfPayment ? ' (Oficial — segregação dispensada por parâmetro)' : ''}` });
+    await audit(c, ctx, { action: 'FIN_PAGAMENTO', entityType: 'expense', entityId: id, summary: `Pagamento de ${e.description} (${e.amount}${late ? ` + juros ${formatCents(late)}` : ''}) em ${d.paidOn} via ${d.method}${selfPayment ? ' (Oficial — segregação dispensada por parâmetro)' : ''}` });
   });
 }
 
@@ -628,7 +635,7 @@ export async function financeOverview(ctx: Ctx, fromMonth: string, toMonth: stri
     competence: string; due_date: string; paid_on: string | null; paid_amount: string | null; contract_id: string | null }>(db,
     `SELECT e.id, e.cost_center_id, e.category_id, fc.name AS category, fc.kind, s.name AS sector, cc.code AS cost_center, e.amount::text, e.status, e.competence, e.due_date,
             p.paid_on, p.amount::text AS paid_amount, e.contract_id
-       FROM expenses e JOIN cost_centers cc ON cc.id = e.cost_center_id JOIN sectors s ON s.id = cc.sector_id JOIN finance_categories fc ON fc.id = e.category_id
+       FROM expenses e JOIN cost_centers cc ON cc.id = e.cost_center_id JOIN sectors s ON s.id = cc.sector_id JOIN v_expense_category vc ON vc.expense_id = e.id JOIN finance_categories fc ON fc.id = vc.category_id
        LEFT JOIN expense_payments p ON p.expense_id = e.id
       WHERE e.status IN ('SOLICITADA','APROVADA','PAGA') AND ($1::uuid[] IS NULL OR e.cost_center_id = ANY($1::uuid[]))
         AND (e.competence BETWEEN $2 AND $3 OR p.paid_on BETWEEN $2 AND $3 OR (e.status <> 'PAGA' AND e.due_date <= $4))`,

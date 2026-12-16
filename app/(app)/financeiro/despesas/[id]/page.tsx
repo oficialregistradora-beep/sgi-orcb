@@ -1,12 +1,15 @@
 import Link from 'next/link';
 import { requirePageCtx } from '@/server/web/session.ts';
-import { DISCLAIMER, getExpense, listCostCenters, listFinanceCategories, listSuppliers } from '@/server/modules/finance.ts';
+import { DISCLAIMER, LATE_CHARGE_CODES, getExpense, listCostCenters, listFinanceCategories, listSuppliers } from '@/server/modules/finance.ts';
 import { formatCents, toCents } from '@/domain/money.ts';
 import { todayLocal } from '@/domain/time.ts';
 import { fmtDate, fmtDateTime, label } from '@/ui/format.ts';
 import { PageHead } from '@/ui/Stat.tsx';
 import { ActionForm } from '@/ui/ActionForm.tsx';
 import { expenseAction } from '../../../../actions/phase4b.ts';
+import { fiscalTreatmentAction } from '../../../../actions/reclassify.ts';
+import { currentFiscalTreatment } from '@/server/modules/reclassify.ts';
+import { canEditPlan } from '@/server/modules/financePlan.ts';
 import { withGuard } from '@/server/web/guard.ts';
 
 export const dynamic = 'force-dynamic';
@@ -30,6 +33,7 @@ async function DespesaPage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requirePageCtx();
   const { id } = await params;
   const { expense: e, quotes, attachments, events, can } = await getExpense(ctx, id);
+  const fiscal = await currentFiscalTreatment(id);
   const [ccs, cats, suppliers] = can.edit ? await Promise.all([listCostCenters(), listFinanceCategories(), listSuppliers(ctx)]) : [[], [], []];
   const [statusLabel, statusClass] = STATUS[e.status]!;
   return (
@@ -46,7 +50,7 @@ async function DespesaPage({ params }: { params: Promise<{ id: string }> }) {
           <div><dt className="muted">Projeto</dt><dd>{e.project_id ? <Link href={`/projetos/${e.project_id}`}>{e.project_name}</Link> : '—'}</dd></div>
           <div><dt className="muted">Solicitada por</dt><dd>{e.requested_by_name} · {fmtDateTime(e.requested_at)}</dd></div>
           <div><dt className="muted">Decisão</dt><dd>{e.decided_by_name ? `${e.decided_by_name} · ${fmtDateTime(e.decided_at)}` : '—'}{e.decision_notes ? ` — ${e.decision_notes}` : ''}</dd></div>
-          <div><dt className="muted">Pagamento</dt><dd>{e.paid_on ? `${fmtDate(e.paid_on)} · ${label(e.method)} · ${e.paid_by_name}${e.reference ? ` · ref. ${e.reference}` : ''}` : '—'}</dd></div>
+          <div><dt className="muted">Pagamento</dt><dd>{e.paid_on ? `${fmtDate(e.paid_on)} · ${label(e.method)} · ${e.paid_by_name}${e.reference ? ` · ref. ${e.reference}` : ''}${e.late_charges && Number(e.late_charges) > 0 ? ` · juros de atraso ${brl(e.late_charges)} (só no Livro Caixa)` : ''}` : '—'}</dd></div>
         </dl>
         {e.justification ? <p className="small" style={{ marginTop: 8 }}><strong>Justificativa:</strong> {e.justification}</p> : null}
         {e.cancel_reason ? <p className="small neg">Cancelada: {e.cancel_reason}</p> : null}
@@ -68,6 +72,7 @@ async function DespesaPage({ params }: { params: Promise<{ id: string }> }) {
             <input name="amount" className="input" aria-label="Valor pago" defaultValue={formatCents(toCents(e.amount)).replace('R$ ', '')} required />
             <select name="method" className="input" aria-label="Forma">{['PIX', 'BOLETO', 'TRANSFERENCIA', 'DEBITO_AUTOMATICO', 'CARTAO', 'DINHEIRO'].map((m) => <option key={m} value={m}>{m.replace('_', ' ').toLowerCase()}</option>)}</select>
             <input name="reference" className="input" placeholder="Referência (opcional)" aria-label="Referência" />
+            {LATE_CHARGE_CODES.includes(e.category_code) ? <input name="lateCharges" className="input" inputMode="decimal" placeholder="Juros de atraso (opcional)" aria-label="Juros de atraso pagos além da guia" /> : null}
           </Op></div>
         </div>
       ) : null}
@@ -112,6 +117,21 @@ async function DespesaPage({ params }: { params: Promise<{ id: string }> }) {
       ) : null}
 
       {can.cancel ? <div className="card"><div className="card-body"><details className="disclosure small"><summary><a>Cancelar despesa</a></summary><Op id={id} op="cancelar" label="Cancelar" cls="btn btn-sm btn-danger"><input name="reason" className="input" placeholder="Motivo" aria-label="Motivo do cancelamento" required minLength={3} /></Op></details></div></div> : null}
+
+      {canEditPlan(ctx) && e.status !== 'CANCELADA' && e.status !== 'REJEITADA' ? (
+        <div className="card"><div className="card-head"><h2>Tratamento fiscal</h2><p>Marque quando esta despesa recebe no Livro Caixa tratamento fiscal diferente do adotado no Livro Diário Auxiliar (CNN, art. 193-A, § 2º). Aparece na conciliação LDARD × Livro Caixa.</p></div>
+          <div className="card-body stack">
+            <div className="small">Situação: <strong>{fiscal?.differs ? `Tratamento distinto — ${fiscal.note}` : 'Mesmo tratamento nos dois livros'}</strong>{fiscal ? <span className="muted"> · {fmtDateTime(fiscal.created_at)} por {fiscal.who}</span> : null}</div>
+            <ActionForm action={fiscalTreatmentAction} submitLabel="Registrar">
+              <input type="hidden" name="expenseId" value={id} />
+              <div className="form-grid">
+                <div className="field"><label htmlFor="ft-d">Tratamento fiscal</label><select id="ft-d" name="differs" className="input" defaultValue={fiscal?.differs ? 'sim' : 'nao'}>
+                  <option value="nao">Mesmo tratamento do LDARD</option><option value="sim">Tratamento distinto do LDARD</option></select></div>
+                <div className="field"><label htmlFor="ft-n">Descrição do tratamento distinto</label><input id="ft-n" name="note" className="input" maxLength={500} defaultValue={fiscal?.note ?? ''} /></div>
+              </div>
+            </ActionForm>
+          </div></div>
+      ) : null}
 
       <div className="card"><div className="card-head"><h2>Histórico</h2></div>
         <div className="card-body flush table-wrap" tabIndex={0}><table className="table"><tbody>{events.map((ev) => (

@@ -19,11 +19,13 @@ import { bookMonth, listDeposits, SPECIALTIES, type Specialty } from './prepaid.
 export const BOOKS = {
   LDARD: { title: 'Livro Diário Auxiliar da Receita e da Despesa', prefix: 'LDARD', orientation: 'landscape' as const, perSpecialty: false },
   LIVRO_CAIXA: { title: 'Livro Caixa — Carnê-Leão (escrituração fiscal)', prefix: 'LIVRO_CAIXA_FISCAL', orientation: 'portrait' as const, perSpecialty: false },
-  DEPOSITO_PREVIO: { title: 'Livro de Controle de Depósito Prévio', prefix: 'LIVRO_DEPOSITO_PREVIO', orientation: 'landscape' as const, perSpecialty: true },
+  DEPOSITO_PREVIO: { title: 'Livro de Controle de Depósito Prévio', prefix: 'LIVRO_DEPOSITO_PREVIO', orientation: 'landscape' as const, perSpecialty: false },
   REGISTROS_FINANCEIROS: { title: 'Livro de Registros Financeiros', prefix: 'LIVRO_REGISTROS_FINANCEIROS', orientation: 'landscape' as const, perSpecialty: false },
-  DIARIO_RESUMIDO: { title: 'Livro Diário Resumido', prefix: 'LIVRO_DIARIO_RESUMIDO', orientation: 'portrait' as const, perSpecialty: false },
+  DIARIO_RESUMIDO: { title: 'Livro Diário Resumido (relatório gerencial)', prefix: 'LIVRO_DIARIO_RESUMIDO', orientation: 'portrait' as const, perSpecialty: false },
 } as const;
 export type BookType = keyof typeof BOOKS;
+/** Relatórios gerenciais: não há norma que os exija (ordem corretiva, ajuste 8). */
+export const MANAGEMENT_ONLY: BookType[] = ['DIARIO_RESUMIDO'];
 export type Issue = { level: 'BLOQUEIO' | 'ALERTA'; message: string };
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
@@ -65,17 +67,21 @@ type Built = { columns: BookColumn[]; rows: BookRow[]; entries: number; issues: 
 /** Despesas pagas no mês com a classificação congelada no pagamento (ou a atual, para pagamentos anteriores ao plano). */
 async function paidExpenses(db: Db, from: string, to: string) {
   const rows = await query<{ expense_id: string; paid_on: string; amount: string; description: string; supplier: string | null; fiscal_doc: string | null;
-    has_nf: boolean; has_receipt: boolean; cls: Record<string, unknown> | null; cur_ldard: boolean; cur_lc: boolean; cur_dr: boolean; cur_review: boolean; legacy: boolean; parent: string | null; category: string }>(db,
+    has_nf: boolean; has_receipt: boolean; cls: Record<string, unknown> | null; late: string; differs: boolean | null; fiscal_note: string | null; reclassified: boolean; cur_ldard: boolean; cur_lc: boolean; cur_dr: boolean; cur_review: boolean; legacy: boolean; parent: string | null; category: string }>(db,
     `SELECT p.expense_id, p.paid_on, p.amount::text, e.description, s.name AS supplier, x.fiscal_doc,
             EXISTS (SELECT 1 FROM finance_attachments a WHERE a.expense_id = e.id AND a.kind = 'NOTA_FISCAL') AS has_nf,
             EXISTS (SELECT 1 FROM finance_attachments a WHERE a.expense_id = e.id AND a.kind = 'COMPROVANTE') AS has_receipt,
-            p.classification AS cls, fc.in_ldard AS cur_ldard, fc.in_livro_caixa AS cur_lc, fc.in_diario_resumido AS cur_dr, fc.needs_review AS cur_review, fc.legacy,
+            coalesce((SELECT r.to_classification FROM expense_reclassifications r WHERE r.expense_id = e.id ORDER BY r.created_at DESC LIMIT 1), p.classification) AS cls,
+            EXISTS (SELECT 1 FROM expense_reclassifications r WHERE r.expense_id = e.id) AS reclassified, p.late_charges::text AS late,
+            (SELECT t.differs FROM expense_fiscal_treatments t WHERE t.expense_id = e.id ORDER BY t.created_at DESC LIMIT 1) AS differs,
+            (SELECT t.note FROM expense_fiscal_treatments t WHERE t.expense_id = e.id ORDER BY t.created_at DESC LIMIT 1) AS fiscal_note,
+            fc.in_ldard AS cur_ldard, fc.in_livro_caixa AS cur_lc, fc.in_diario_resumido AS cur_dr, fc.needs_review AS cur_review, fc.legacy,
             CASE WHEN pc.code IS NULL THEN NULL ELSE pc.code || ' — ' || pc.name END AS parent, fc.name AS category
-       FROM expense_payments p JOIN expenses e ON e.id = p.expense_id JOIN finance_categories fc ON fc.id = e.category_id
+       FROM expense_payments p JOIN expenses e ON e.id = p.expense_id JOIN v_expense_category vc ON vc.expense_id = e.id JOIN finance_categories fc ON fc.id = vc.category_id
        LEFT JOIN finance_parent_categories pc ON pc.id = fc.parent_id LEFT JOIN suppliers s ON s.id = e.supplier_id LEFT JOIN expense_asgard x ON x.expense_id = e.id
       WHERE p.paid_on BETWEEN $1 AND $2 ORDER BY p.paid_on, e.description`, [from, to]);
   return rows.map((r) => ({
-    ...r, cents: toCents(r.amount), history: r.supplier && !r.description.includes(r.supplier) ? `${r.description} — ${r.supplier}` : r.description,
+    ...r, cents: toCents(r.amount), lateCents: toCents(r.late), history: r.supplier && !r.description.includes(r.supplier) ? `${r.description} — ${r.supplier}` : r.description,
     ldard: r.cls ? Boolean(r.cls.ldard) : r.cur_ldard, livroCaixa: r.cls ? Boolean(r.cls.livroCaixa) : r.cur_lc, diario: r.cls ? Boolean(r.cls.diarioResumido) : r.cur_dr,
     review: r.cls ? Boolean(r.cls.validacaoPendente) : r.cur_review, docKind: r.has_nf ? 'Nota fiscal' : r.fiscal_doc ? 'Documento fiscal' : r.has_receipt ? 'Recibo/comprovante' : '—',
   }));
@@ -155,7 +161,7 @@ async function build(db: Db, type: BookType, period: string, specialty: Specialt
     const rev = list.filter((e) => e.review).length;
     if (rev) issues.push({ level: 'ALERTA', message: `${rev} despesa(s) em rubrica com validação jurídica e tributária pendente.` });
     const leg = list.filter((e) => e.legacy).length;
-    if (leg) issues.push({ level: 'ALERTA', message: `${leg} despesa(s) em categoria antiga (legado), sem classificação do plano de contas.` });
+    if (leg) issues.push({ level: 'ALERTA', message: `${leg} despesa(s) em categoria antiga (legado), sem classificação do plano de contas: reclassifique em Financeiro → Plano de contas → Reclassificar despesas. Enquanto isso, elas não entram no Livro Caixa.` });
     const tot = (xs: typeof list, label: string): BookRow => ({ cells: { hist: label, valor: money(xs.reduce((a, x) => a + x.cents, 0)) } });
     return {
       columns: [{ key: 'data', title: 'Data do pagamento', width: 9 }, { key: 'hist', title: 'Histórico', width: 46 }, { key: 'esp', title: 'Espécie do documento', width: 13 },
@@ -167,15 +173,19 @@ async function build(db: Db, type: BookType, period: string, specialty: Specialt
     };
   }
   if (type === 'LIVRO_CAIXA') {
-    const list = exp.filter((e) => e.livroCaixa).map((e) => ({ ...e, date: e.paid_on }));
-    const tot = (xs: typeof list, label: string): BookRow => ({ cells: { hist: label, valor: money(xs.reduce((a, x) => a + x.cents, 0)) } });
+    const list = exp.filter((e) => e.livroCaixa).map((e) => ({ ...e, date: e.paid_on, lcCents: e.cents + e.lateCents }));
+    const tot = (xs: typeof list, label: string): BookRow => ({ cells: { hist: label, valor: money(xs.reduce((a, x) => a + x.lcCents, 0)) } });
     const rev = list.filter((e) => e.review).length;
+    const legacyOut = exp.filter((e) => e.legacy && !e.livroCaixa).length;
     return {
       columns: [{ key: 'data', title: 'Data', width: 10 }, { key: 'hist', title: 'Histórico', width: 52 }, { key: 'num', title: 'Documento', width: 14 }, { key: 'valor', title: 'Despesa dedutível', width: 14, align: 'right' }],
       rows: [{ cells: { hist: 'RENDIMENTOS — pendentes de importação do sistema de atos (Asgard)' }, kind: 'section' }, { cells: { hist: 'DESPESAS ESCRITURADAS NO LIVRO CAIXA (Lei 8.134/1990, art. 6º)' }, kind: 'section' },
-        ...withDailyTotals(list, (x) => ({ cells: { data: br(x.paid_on), hist: x.history, num: x.fiscal_doc ?? x.docKind, valor: money(x.cents) } }), tot), { ...tot(list, 'Total do mês'), kind: 'total' }],
+        ...withDailyTotals(list, (x) => ({ cells: { data: br(x.paid_on), hist: x.lateCents ? `${x.history} (guia ${money(x.cents)} + juros de atraso ${money(x.lateCents)})` : x.history,
+          num: x.fiscal_doc ?? x.docKind, valor: money(x.lcCents) } }), tot), { ...tot(list, 'Total do mês'), kind: 'total' }],
       entries: list.length, data: list.map(({ cls: _c, ...x }) => x),
-      issues: [RECEITAS_PENDENTES, ...(rev ? [{ level: 'ALERTA' as const, message: `${rev} despesa(s) com dedutibilidade pendente de validação: confira com o contador antes de lançar no Carnê-Leão.` }] : [])],
+      issues: [RECEITAS_PENDENTES,
+        ...(legacyOut ? [{ level: 'ALERTA' as const, message: `${legacyOut} despesa(s) paga(s) em categoria antiga não entram no Livro Caixa: reclassifique em Financeiro → Plano de contas → Reclassificar despesas.` }] : []),
+        ...(rev ? [{ level: 'ALERTA' as const, message: `${rev} despesa(s) com dedutibilidade pendente de validação: confira com o contador antes de lançar no Carnê-Leão.` }] : [])],
       notes: ['Relatório auxiliar para conferência do contador e lançamento pelos meios oficiais da Receita Federal. A configuração da rubrica, sozinha, não autoriza dedução.'],
     };
   }
@@ -189,6 +199,7 @@ async function build(db: Db, type: BookType, period: string, specialty: Specialt
     rows: [...byDay.map((d) => { const v = list.filter((e) => e.paid_on === d).reduce((a, e) => a + e.cents, 0); acc -= v; return { cells: { data: br(d), rec: '—', desp: money(v), res: money(-v), acc: money(acc) } }; }),
       { cells: { data: 'Total do mês', rec: '—', desp: money(list.reduce((a, e) => a + e.cents, 0)) }, kind: 'total' }],
     entries: list.length, data: list.map(({ cls: _c, ...x }) => x), issues: [RECEITAS_PENDENTES],
+    notes: ['Relatório gerencial: não foi localizada norma que exija este livro. Não substitui o Livro Diário Auxiliar da Receita e da Despesa.'],
   };
 }
 
@@ -207,7 +218,7 @@ export async function validateBook(ctx: Ctx, type: BookType, period: string, spe
 async function renderFor(db: Db, type: BookType, period: string, specialty: Specialty | null, version: number, preliminary: boolean, bookNumber: string | null) {
   const b = await build(db, type, period, specialty);
   const inst = await getInstitution(db);
-  const { label } = monthBounds(period);
+  const { label, from, to } = monthBounds(period);
   const def = BOOKS[type];
   const scope = specialty ? SPECIALTIES[specialty] : 'Consolidado (todas as especialidades)';
   const integrity = sha256Hex(canonicalJson({ type, period, specialty, data: b.data }));
@@ -216,9 +227,9 @@ async function renderFor(db: Db, type: BookType, period: string, specialty: Spec
     notes: [...(b.notes ?? []), ...(preliminary ? (await validateBookIssues(db, b, inst, period)).map((i) => `${i.level === 'BLOQUEIO' ? 'Pendência impeditiva' : 'Alerta'}: ${i.message}`) : [])],
     opening: `Este livro contém os registros de ${def.title}, referentes ao período de ${label} (${scope}), da serventia ${inst.nome || '—'}, CNS ${inst.cns || '—'}, `
       + `comarca de ${inst.comarca || '—'}, ${inst.municipio || '—'}, gerado pelo sistema informatizado da serventia (SGI) a partir dos lançamentos registrados, conforme as normas da `
-      + 'Corregedoria-Geral do Foro Extrajudicial de Santa Catarina e do Conselho Nacional de Justiça.',
+      + `Corregedoria-Geral do Foro Extrajudicial de Santa Catarina e do Conselho Nacional de Justiça. ${inst.municipio || '—'}, ${br(from)}.`,
     closing: (n) => `Contém este livro ${n} página(s) numeradas sequencialmente, com ${b.entries} lançamento(s) referentes a ${label} (${scope}). `
-      + `Código de integridade dos lançamentos (SHA-256): ${integrity}. Versão V${String(version).padStart(2, '0')}.`,
+      + `Código de integridade dos lançamentos (SHA-256): ${integrity}. Versão V${String(version).padStart(2, '0')}. ${inst.municipio || '—'}, ${br(to)}.`,
   });
   return { bytes, pages, integrity, entries: b.entries };
 }
@@ -247,7 +258,8 @@ export async function previewBook(ctx: Ctx, type: BookType, period: string, spec
 export async function generateDefinitive(ctx: Ctx, type: BookType, period: string, specialty: Specialty | null = null, bookNumber?: string | null, rectify?: { id: string; reason: string }): Promise<string> {
   const a = bookAccess(ctx);
   if (!(rectify ? a.retificar : a.gerar)) throw new ForbiddenError();
-  if (specialty && !BOOKS[type].perSpecialty) throw new AppError('Este livro é consolidado.');
+  if (specialty && !BOOKS[type].perSpecialty) throw new AppError(type === 'DEPOSITO_PREVIO' ? 'O Livro de Controle de Depósito Prévio é único (o do Asgard já discrimina as especialidades).' : 'Este livro é consolidado.');
+  if (await currentExternal(getPool(), type, period)) throw new AppError('O livro deste mês já foi anexado (impresso pelo Asgard): o SGI não gera outro definitivo do mesmo livro e mês.');
   const v = await validateBook(ctx, type, period, specialty);
   if (v.blocked) throw new AppError(`Livro definitivo bloqueado: ${v.issues.filter((i) => i.level === 'BLOQUEIO').map((i) => i.message).join(' ')}`);
   return tx(async (c) => {
@@ -377,13 +389,20 @@ export async function monthOverview(ctx: Ctx, period: string) {
     if (BOOKS[t].perSpecialty) for (const s of Object.keys(SPECIALTIES) as Specialty[]) items.push({ type: t, specialty: s });
   }
   const rows = [];
+  const db = getPool();
   for (const it of items) {
     const v = await validateBook(ctx, it.type, period, it.specialty);
     const versions = books.filter((b) => b.book_type === it.type && b.specialty === it.specialty);
-    rows.push({ ...it, title: BOOKS[it.type].title, scope: it.specialty ? SPECIALTIES[it.specialty] : 'Consolidado', ...v,
+    const external = it.type === 'DEPOSITO_PREVIO' ? await currentExternal(db, it.type, period) : null;
+    rows.push({ ...it, title: BOOKS[it.type].title, scope: it.specialty ? SPECIALTIES[it.specialty] : 'Consolidado', ...v, external, managementOnly: MANAGEMENT_ONLY.includes(it.type),
       current: versions.find((b) => b.status !== 'SUBSTITUIDO') ?? null, previous: versions.filter((b) => b.status === 'SUBSTITUIDO') });
   }
-  return { rows, deadline: await signDeadline(period), access: bookAccess(ctx), institution: await getInstitution() };
+  // Livros por especialidade gerados antes da ordem corretiva continuam guardados e listados (nada é apagado).
+  const oldPerSpecialty = books.filter((b) => b.specialty !== null);
+  const deadline = await signDeadline(period);
+  const pendingSign = rows.filter((r) => !r.managementOnly && !r.external && (!r.current || r.current.status === 'AGUARDANDO_ASSINATURA')).map((r) => r.title);
+  return { rows, oldPerSpecialty, deadline, overdue: deadline < todayLocal() && pendingSign.length > 0, pendingSign, access: bookAccess(ctx), institution: await getInstitution(),
+    visitas: await getSetting<string>(db, 'livros.visitas_correicoes', '') };
 }
 
 export type ClosingItem = { key: string; label: string; ok: boolean; detail: string; href: string };
@@ -409,8 +428,10 @@ export async function closingChecklist(ctx: Ctx, period: string): Promise<Closin
   const paid = await n('SELECT count(*)::int AS n FROM expense_payments WHERE paid_on BETWEEN $1 AND $2');
   const asgard = await queryOne<{ status: string }>(db, 'SELECT status FROM asgard_exports WHERE period_from <= $2 AND period_to >= $1 ORDER BY generated_at DESC LIMIT 1', [from, to]);
   const overdue = (await listDeposits({ principal: { isOwner: true } } as Ctx, { status: 'RESTITUICAO_VENCIDA' })).length;
-  const books = await query<{ status: string }>(db, "SELECT status FROM book_documents WHERE period = $1 AND status <> 'SUBSTITUIDO'", [period]);
+  const books = await query<{ status: string }>(db, "SELECT status FROM book_documents WHERE period = $1 AND status <> 'SUBSTITUIDO' AND book_type <> ALL($2)", [period, MANAGEMENT_ONLY]);
+  if (await currentExternal(db, 'DEPOSITO_PREVIO', period)) books.push({ status: 'ASGARD' });
   const signed = books.filter((b) => b.status !== 'AGUARDANDO_ASSINATURA').length;
+  const legacy = await n("SELECT count(*)::int AS n FROM expense_payments p JOIN expenses e ON e.id = p.expense_id JOIN v_expense_category vc ON vc.expense_id = e.id JOIN finance_categories fc ON fc.id = vc.category_id WHERE p.paid_on BETWEEN $1 AND $2 AND fc.legacy");
   const ended = to < todayLocal();
   return [
     { key: 'mes', label: 'Mês encerrado', ok: ended, detail: ended ? `Período até ${to.split('-').reverse().join('/')}.` : 'O mês ainda está em curso.', href: `/livros?${mes}` },
@@ -424,7 +445,97 @@ export async function closingChecklist(ctx: Ctx, period: string): Promise<Closin
     { key: 'asgard', label: 'Despesas exportadas e importadas no Asgard', ok: paid === 0 || asgard?.status === 'IMPORTADA',
       detail: asgard ? `Última exportação: ${asgard.status === 'IMPORTADA' ? 'importada' : asgard.status === 'COM_ERROS' ? 'com erros' : 'gerada, importação não confirmada'}.` : paid ? 'Nenhuma exportação do mês.' : 'Sem despesas pagas.', href: '/financeiro' },
     { key: 'restituicoes', label: 'Depósitos prévios sem restituição vencida', ok: overdue === 0, detail: overdue ? `${overdue} restituição(ões) vencida(s).` : 'Nenhuma restituição vencida.', href: '/deposito-previo' },
-    { key: 'livros', label: 'Livros definitivos gerados e assinados', ok: books.length > 0 && signed === books.length,
-      detail: books.length ? `${signed} de ${books.length} livro(s) assinado(s).` : 'Nenhum livro definitivo gerado.', href: `/livros?${mes}` },
+    { key: 'plano', label: 'Despesas pagas classificadas no plano de contas', ok: legacy === 0, detail: legacy ? `${legacy} despesa(s) paga(s) em categoria antiga.` : 'Todas no plano de contas.', href: '/financeiro?aba=plano&sub=reclassificar' },
+    { key: 'livros', label: 'Livros definitivos gerados e assinados (ou anexados do Asgard)', ok: books.length > 0 && signed === books.length,
+      detail: books.length ? `${signed} de ${books.length} livro(s) assinado(s) ou anexado(s).` : 'Nenhum livro definitivo gerado.', href: `/livros?${mes}` },
   ];
+}
+
+// ---------------------------------------------------------------------------
+// Livro impresso pelo Asgard (ordem corretiva, ajuste 4): o Livro de Controle de Depósito Prévio usado é o do Asgard.
+
+async function currentExternal(db: Db, type: BookType, period: string) {
+  return queryOne<{ id: string; filename: string; sha256: string; sent_on: string; attached_at: Date; who: string; notes: string | null }>(db,
+    `SELECT f.id, f.filename, f.sha256, f.sent_on, f.attached_at, u.display_name AS who, f.notes FROM book_external_files f JOIN users u ON u.id = f.attached_by
+      WHERE f.book_type = $1 AND f.period = $2 ORDER BY f.attached_at DESC LIMIT 1`, [type, period]);
+}
+
+export async function attachExternalBook(ctx: Ctx, type: BookType, period: string, file: { name: string; bytes: Uint8Array },
+  info: { sentOn: string; notes?: string | null; replaceReason?: string | null }): Promise<string> {
+  if (!bookAccess(ctx).gerar) throw new ForbiddenError();
+  if (type !== 'DEPOSITO_PREVIO') throw new AppError('Só o Livro de Controle de Depósito Prévio é anexado do Asgard.');
+  monthBounds(period);
+  z.iso.date().parse(info.sentOn);
+  if (info.sentOn > todayLocal()) throw new AppError('A data de envio não pode ser futura.');
+  const bytes = Buffer.from(file.bytes);
+  if (bytes.length > 15 * 1024 * 1024) throw new AppError('Arquivo acima de 15 MB.');
+  if (bytes.subarray(0, 5).toString('latin1') !== '%PDF-') throw new AppError('O arquivo não é um PDF.');
+  return tx(async (c) => {
+    await query(c, 'SELECT pg_advisory_xact_lock(hashtext($1))', [`livro:${type}:${period}:`]);
+    const sgi = await queryOne(c, "SELECT 1 FROM book_documents WHERE book_type = $1 AND period = $2 AND status <> 'SUBSTITUIDO'", [type, period]);
+    if (sgi) throw new AppError('Já existe definitivo gerado pelo SGI para este mês: para não haver dois livros, o do Asgard não é anexado. Fale com o suporte do SGI.');
+    const prev = await currentExternal(c, type, period);
+    const reason = info.replaceReason?.trim() ?? '';
+    if (prev && reason.length < 5) throw new AppError('Já há livro anexado neste mês: informe o motivo da substituição (o anterior fica guardado).');
+    const sha = sha256Hex(bytes);
+    if (prev?.sha256 === sha) throw new AppError('Este arquivo já é o livro anexado deste mês.');
+    const name = file.name.replace(/[^\w.\- ]/g, '_').slice(0, 120);
+    const row = (await queryOne<{ id: string }>(c, `INSERT INTO book_external_files (book_type, period, filename, pdf, sha256, sent_on, notes, replaces_id, replace_reason, attached_by)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`, [type, period, name, bytes, sha, info.sentOn, info.notes?.trim() || null, prev?.id ?? null, prev ? reason : null, ctx.principal.userId]))!;
+    await audit(c, ctx, { action: 'LIVRO_ASGARD_ANEXADO', entityType: 'book_external_file', entityId: row.id,
+      summary: `${BOOKS[type].title} ${period} (Asgard): ${name}, enviado em ${info.sentOn}, sha256 ${sha.slice(0, 16)}…${prev ? ` — substitui ${prev.filename}: ${reason}` : ''}`,
+      data: prev ? { de: { arquivo: prev.filename, sha256: prev.sha256 }, para: { arquivo: name, sha256: sha } } : {} });
+    return row.id;
+  });
+}
+
+export async function downloadExternalBook(ctx: Ctx, id: string) {
+  requireView(ctx);
+  const f = await queryOne<{ filename: string; pdf: Buffer; sha256: string }>(getPool(), 'SELECT filename, pdf, sha256 FROM book_external_files WHERE id = $1', [z.uuid().parse(id)]);
+  if (!f) throw new NotFoundError('Arquivo não encontrado.');
+  await audit(getPool(), ctx, { action: 'LIVRO_DOWNLOAD', entityType: 'book_external_file', entityId: id, summary: `Download do livro anexado ${f.filename}` });
+  return { filename: f.filename, bytes: f.pdf, sha256: f.sha256 };
+}
+
+// ---------------------------------------------------------------------------
+// Livro de Visitas e Correições (ajuste 8): só a indicação de onde constam os eventos (CNFE-SC, art. 242, § 1º).
+export const VISITAS_OPTIONS = {
+  SCI: 'Eventos registrados no SCI (escrituração dispensada, art. 242, § 1º)',
+  OUTRO_SISTEMA: 'Eventos registrados em outro sistema da Corregedoria (escrituração dispensada, art. 242, § 1º)',
+  LIVRO_PROPRIO: 'Livro próprio escriturado pela serventia (fora do SGI)',
+} as const;
+export async function setVisitas(ctx: Ctx, value: string): Promise<void> {
+  if (!ctx.principal.isOwner) throw new ForbiddenError('Somente a Oficial informa a situação do Livro de Visitas e Correições.');
+  if (!(value in VISITAS_OPTIONS)) throw new AppError('Situação inválida.');
+  await tx(async (c) => {
+    const prev = await getSetting<string>(c, 'livros.visitas_correicoes', '');
+    await query(c, "UPDATE settings SET value = $1, updated_by = $2, updated_at = now() WHERE key = 'livros.visitas_correicoes'", [JSON.stringify(value), ctx.principal.userId]);
+    await audit(c, ctx, { action: 'LIVROS_VISITAS', entityType: 'setting', entityId: 'livros.visitas_correicoes', summary: `Livro de Visitas e Correições: ${VISITAS_OPTIONS[value as keyof typeof VISITAS_OPTIONS]}`, data: { de: prev, para: value } });
+  });
+  invalidateSettingsCache();
+}
+
+// ---------------------------------------------------------------------------
+// Conciliação LDARD × Livro Caixa (ajuste 5; CNN, arts. 193-A, § 2º, e 195-B, § 1º, III).
+export async function booksReconciliation(ctx: Ctx, period: string) {
+  requireView(ctx);
+  const { from, to } = monthBounds(period);
+  const exp = await paidExpenses(getPool(), from, to);
+  const rows = exp.map((e) => ({
+    paid_on: e.paid_on, history: e.history, category: e.category, ldard: e.ldard ? e.cents : 0, livroCaixa: e.livroCaixa ? e.cents + e.lateCents : 0,
+    differs: Boolean(e.differs), note: e.fiscal_note, legacy: e.legacy, expense_id: e.expense_id,
+    reason: e.ldard === e.livroCaixa && !e.lateCents ? '' : e.legacy ? 'Categoria antiga (legado)' : e.lateCents ? 'Juros de atraso da guia (só no Livro Caixa)'
+      : e.ldard ? 'Rubrica fora do Livro Caixa (não dedutível)' : 'Rubrica fora do LDARD',
+  }));
+  const sum = (k: 'ldard' | 'livroCaixa') => rows.reduce((a, r) => a + r[k], 0);
+  return { rows, totals: { ldard: sum('ldard'), livroCaixa: sum('livroCaixa'), diff: sum('ldard') - sum('livroCaixa') },
+    unflagged: rows.filter((r) => r.reason && !r.differs && !r.legacy).length };
+}
+export async function booksReconciliationCsv(ctx: Ctx, period: string): Promise<Buffer> {
+  const r = await booksReconciliation(ctx, period);
+  const head = ['Data do pagamento', 'Histórico', 'Rubrica', 'LDARD', 'Livro Caixa', 'Diferença', 'Motivo', 'Tratamento fiscal distinto', 'Observação'];
+  const lines = r.rows.map((x) => [br(x.paid_on), x.history, x.category, money(x.ldard), money(x.livroCaixa), money(x.ldard - x.livroCaixa), x.reason, x.differs ? 'Sim' : 'Não', x.note ?? '']);
+  lines.push(['Total', '', '', money(r.totals.ldard), money(r.totals.livroCaixa), money(r.totals.diff), '', '', '']);
+  const esc = (v: string) => (/[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  return Buffer.from(`\ufeff${[head, ...lines].map((l) => l.map(esc).join(';')).join('\r\n')}\r\n`, 'utf8');
 }
